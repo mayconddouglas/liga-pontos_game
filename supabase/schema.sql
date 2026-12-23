@@ -302,6 +302,13 @@ begin
   if exists (select 1 from public.profiles where nick = n and user_id <> auth.uid()) then
     raise exception 'esse nick já está em uso';
   end if;
+  -- primeiro nick é grátis; trocar depois exige recorde de 50.000 pontos na Corrida
+  if exists (select 1 from public.profiles where user_id = auth.uid() and nick <> n) then
+    if coalesce((select score from public.rush_leaderboard where user_id = auth.uid()), 0) < 50000 then
+      raise exception 'trocar de nick exige 50.000 pontos de recorde na Corrida pelo Ranking (seu recorde atual: %)',
+        coalesce((select score from public.rush_leaderboard where user_id = auth.uid()), 0);
+    end if;
+  end if;
   insert into public.profiles (user_id, nick) values (auth.uid(), n)
   on conflict (user_id) do update set nick = excluded.nick;
   return jsonb_build_object('nick', n);

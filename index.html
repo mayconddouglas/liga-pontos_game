@@ -2524,7 +2524,7 @@ async function openFriends(){
     if((friends||[]).length)btns.push(['SEUS AMIGOS',null,'d-head']);
     (friends||[]).forEach(f=>btns.push([`@${f.nick}|fase ${f.fase} · ★${f.estrelas} · 🔥${f.sequencia} dias`,()=>friendProfile(f),'d-easy']));
     btns.push(['➕ Adicionar amigo|busque pelo @nick da pessoa',friendAdd,'d-med']);
-    btns.push(['Meu nick: @'+myNick+'|toque para trocar',nickCreate,'d-sub']);
+    btns.push(['Meu nick: @'+myNick+'|trocar exige 50.000 pts na Corrida',nickCreate,'d-sub']);
     btns.push(['Voltar',()=>show('home'),'d-sub']);
     panel('Amigos 👥',friends&&friends.length?`Você é @${myNick}. Toque num amigo para ver o perfil, desafiar ou enviar moedas.`:`Você é @${myNick}. Ainda sem amigos por aqui — adicione pelo @nick ou mande o seu para a pessoa te adicionar.`,btns,{ic:'👥',duel:true});
   }catch(e){socErr(e)}
