@@ -379,6 +379,58 @@ const cloudApi = {
     if (error) throw error;
     return data;
   },
+  // Social: perfil @nick, amizades e presente de moedas (login opcional)
+  async profileMe() {
+    const { data, error } = await requireClient().rpc('profile_me');
+    if (error) throw error;
+    return data;
+  },
+  async profileSet(nick: string) {
+    const { data, error } = await requireClient().rpc('profile_set', { p_nick: nick });
+    if (error) throw error;
+    return data;
+  },
+  async friendSearch(nick: string) {
+    const { data, error } = await requireClient().rpc('friend_search', { p_nick: nick });
+    if (error) throw error;
+    return data;
+  },
+  async friendRequest(nick: string) {
+    const { data, error } = await requireClient().rpc('friend_request', { p_nick: nick });
+    if (error) throw error;
+    return data;
+  },
+  async friendRespond(nick: string, accept: boolean) {
+    const { data, error } = await requireClient().rpc('friend_respond', {
+      p_nick: nick,
+      p_accept: accept,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async friendList() {
+    const { data, error } = await requireClient().rpc('friend_list');
+    if (error) throw error;
+    return data;
+  },
+  async friendRequests() {
+    const { data, error } = await requireClient().rpc('friend_requests');
+    if (error) throw error;
+    return data;
+  },
+  async coinSend(nick: string, amount: number) {
+    const { data, error } = await requireClient().rpc('coin_send', {
+      p_nick: nick,
+      p_amount: amount,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async coinClaim() {
+    const { data, error } = await requireClient().rpc('coin_claim');
+    if (error) throw error;
+    return data;
+  },
   async duelRematch(code: string, token: string) {
     const { data, error } = await requireClient().rpc('duel_rematch', {
       p_code: code,

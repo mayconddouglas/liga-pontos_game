@@ -259,3 +259,178 @@ grant execute on function public.duel_join(text, text) to anon, authenticated;
 grant execute on function public.duel_state(text, uuid) to anon, authenticated;
 grant execute on function public.duel_submit(text, uuid, bigint, integer, integer, integer) to anon, authenticated;
 grant execute on function public.duel_rematch(text, uuid) to anon, authenticated;
+
+-- Social (login opcional): perfil com @nick único, amizades e presente de
+-- moedas. Acesso só por RPC security definer com auth.uid(); tabelas sem
+-- policies. Perfil/estatísticas só aparecem para amigos aceitos.
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  nick text not null unique check (nick ~ '^[a-z0-9_]{3,16}$'),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.friendships (
+  requester uuid not null references auth.users(id) on delete cascade,
+  addressee uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  primary key (requester, addressee),
+  check (requester <> addressee)
+);
+create table if not exists public.coin_gifts (
+  id bigint generated always as identity primary key,
+  sender uuid not null references auth.users(id) on delete cascade,
+  receiver uuid not null references auth.users(id) on delete cascade,
+  amount integer not null check (amount between 1 and 100),
+  claimed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+alter table public.friendships enable row level security;
+alter table public.coin_gifts enable row level security;
+
+create or replace function public.profile_me() returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object('nick', nick) from public.profiles where user_id = auth.uid()
+$$;
+
+create or replace function public.profile_set(p_nick text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n text := lower(trim(p_nick));
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  if n !~ '^[a-z0-9_]{3,16}$' then raise exception 'nick inválido: use 3 a 16 letras minúsculas, números ou _'; end if;
+  if exists (select 1 from public.profiles where nick = n and user_id <> auth.uid()) then
+    raise exception 'esse nick já está em uso';
+  end if;
+  insert into public.profiles (user_id, nick) values (auth.uid(), n)
+  on conflict (user_id) do update set nick = excluded.nick;
+  return jsonb_build_object('nick', n);
+end $$;
+
+create or replace function public.friend_search(p_nick text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t uuid; rel text;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then return jsonb_build_object('found', false); end if;
+  if t = auth.uid() then return jsonb_build_object('found', true, 'nick', lower(trim(p_nick)), 'relation', 'me'); end if;
+  select case when status = 'accepted' then 'friends'
+              when requester = auth.uid() then 'sent' else 'received' end
+    into rel from public.friendships
+   where (requester = auth.uid() and addressee = t) or (requester = t and addressee = auth.uid());
+  return jsonb_build_object('found', true, 'nick', lower(trim(p_nick)), 'relation', coalesce(rel, 'none'));
+end $$;
+
+create or replace function public.friend_request(p_nick text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t uuid;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  if not exists (select 1 from public.profiles where user_id = auth.uid()) then
+    raise exception 'crie seu nick primeiro';
+  end if;
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then raise exception 'nick não encontrado'; end if;
+  if t = auth.uid() then raise exception 'você não pode adicionar a si mesmo'; end if;
+  if exists (select 1 from public.friendships where requester = t and addressee = auth.uid() and status = 'pending') then
+    update public.friendships set status = 'accepted' where requester = t and addressee = auth.uid();
+    return jsonb_build_object('relation', 'friends');
+  end if;
+  insert into public.friendships (requester, addressee) values (auth.uid(), t)
+  on conflict (requester, addressee) do nothing;
+  return public.friend_search(p_nick);
+end $$;
+
+create or replace function public.friend_respond(p_nick text, p_accept boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t uuid;
+begin
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then raise exception 'nick não encontrado'; end if;
+  if p_accept then
+    update public.friendships set status = 'accepted'
+     where requester = t and addressee = auth.uid() and status = 'pending';
+  else
+    delete from public.friendships
+     where ((requester = t and addressee = auth.uid()) or (requester = auth.uid() and addressee = t));
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.friend_list() returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x->>'nick'), '[]'::jsonb) from (
+    select jsonb_build_object(
+      'nick', p.nick,
+      'fase', coalesce(gs.slot, 1),
+      'estrelas', coalesce(lb.stars, 0),
+      'conquistas', coalesce((select count(*) from jsonb_each(gs.got) as e(k, v) where v = 'true'::jsonb), 0),
+      'sequencia', coalesce(lb.streak, 0),
+      'corrida', coalesce(rl.score, 0)
+    ) as x
+    from public.friendships f
+    join public.profiles p on p.user_id = case when f.requester = auth.uid() then f.addressee else f.requester end
+    left join public.game_saves gs on gs.user_id = p.user_id
+    left join public.leaderboard lb on lb.user_id = p.user_id
+    left join public.rush_leaderboard rl on rl.user_id = p.user_id
+    where f.status = 'accepted' and auth.uid() in (f.requester, f.addressee)
+  ) s
+$$;
+
+create or replace function public.friend_requests() returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(p.nick order by f.created_at), '[]'::jsonb)
+  from public.friendships f
+  join public.profiles p on p.user_id = f.requester
+  where f.addressee = auth.uid() and f.status = 'pending'
+$$;
+
+create or replace function public.coin_send(p_nick text, p_amount integer) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t uuid; bal integer; sent_today integer;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  if p_amount < 1 or p_amount > 100 then raise exception 'envie de 1 a 100 moedas por vez'; end if;
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then raise exception 'nick não encontrado'; end if;
+  if not exists (select 1 from public.friendships where status = 'accepted'
+                 and ((requester = auth.uid() and addressee = t) or (requester = t and addressee = auth.uid()))) then
+    raise exception 'só dá para enviar moedas para amigos';
+  end if;
+  select coalesce(sum(amount), 0) into sent_today from public.coin_gifts
+   where sender = auth.uid() and created_at >= date_trunc('day', now());
+  if sent_today + p_amount > 100 then raise exception 'limite de 100 moedas enviadas por dia'; end if;
+  select coalesce((wal->>'c')::int, 0) into bal from public.game_saves where user_id = auth.uid() for update;
+  if bal is null or bal < p_amount then raise exception 'moedas insuficientes na conta (jogue um pouco e tente de novo)'; end if;
+  update public.game_saves
+     set wal = jsonb_set(wal, '{c}', to_jsonb(bal - p_amount)), updated_at = now()
+   where user_id = auth.uid();
+  insert into public.coin_gifts (sender, receiver, amount) values (auth.uid(), t, p_amount);
+  return jsonb_build_object('ok', true, 'saldo', bal - p_amount);
+end $$;
+
+create or replace function public.coin_claim() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare total integer; quem jsonb;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  select coalesce(sum(g.amount), 0),
+         coalesce(jsonb_agg(jsonb_build_object('de', p.nick, 'amount', g.amount)), '[]'::jsonb)
+    into total, quem
+    from public.coin_gifts g
+    left join public.profiles p on p.user_id = g.sender
+   where g.receiver = auth.uid() and not g.claimed;
+  update public.coin_gifts set claimed = true where receiver = auth.uid() and not claimed;
+  return jsonb_build_object('total', total, 'presentes', quem);
+end $$;
+
+grant execute on function public.profile_me() to authenticated;
+grant execute on function public.profile_set(text) to authenticated;
+grant execute on function public.friend_search(text) to authenticated;
+grant execute on function public.friend_request(text) to authenticated;
+grant execute on function public.friend_respond(text, boolean) to authenticated;
+grant execute on function public.friend_list() to authenticated;
+grant execute on function public.friend_requests() to authenticated;
+grant execute on function public.coin_send(text, integer) to authenticated;
+grant execute on function public.coin_claim() to authenticated;

@@ -250,6 +250,8 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tiles button{height:82px;font-size:.76rem}
 .tiles em{display:block;font-style:normal;font-size:1.7rem;margin-bottom:6px}
+#openfriends{grid-column:1/-1;height:60px}
+#openfriends em{display:inline;margin:0 8px 0 0;font-size:1.3rem;vertical-align:-3px}
 #openmap{background:#00913a;border-color:#6dffa0 #00501f #00501f #6dffa0}
 #openduel{background:#8a2be2;border-color:#d0a0ff #4a0f80 #4a0f80 #d0a0ff}
 #homeshop{background:#d96a00;border-color:#ffc080 #7a3c00 #7a3c00 #ffc080}
@@ -580,6 +582,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 <div class="tiles">
 <button id="openmap"><em>🗺️</em>Fases</button><button id="openduel"><em>⚔️</em>Duelo</button>
 <button id="homeshop"><em>🛒</em>Loja</button><button id="opencard"><em>💾</em>Memory Card</button>
+<button id="openfriends"><em>👥</em>Amigos</button>
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
@@ -2429,6 +2432,94 @@ try{
 setInterval(()=>{if(duel&&duel.live&&!duel.online)$('msg').textContent=`Jogador ${duel.turn+1}: ${((Date.now()-t0)/1000).toFixed(0)}s`},300);
 $('quit').onclick=()=>{if(duel&&duel.live)duelEnd(Infinity)};
 $('opencard').onclick=()=>openCard();$('openduel').onclick=openDuel;
+
+// ===== Amigos: @nick, pedidos, perfil e presente de moedas (login opcional) =====
+let myNick=null;
+const socErr=e=>panel('Ops!',(e&&e.message)||'Algo deu errado. Tente de novo.',[['Voltar',openFriends,'d-sub']],{ic:'⚠️',duel:true});
+async function openFriends(){
+  const user=window.lpCloud&&window.lpCloud.currentUser;
+  if(!user){
+    panel('Amigos 👥','Jogar é livre, sem conta. Mas com o login Google você ganha seu @nick, adiciona amigos, vê o progresso deles, desafia direto e envia moedas de presente.',[
+      ['Entrar com Google|leva 10 segundos',()=>{const b=$('authbtn');if(b)b.click()},'d-easy'],
+      ['Agora não',()=>show('home'),'d-sub']
+    ],{ic:'👥',duel:true});
+    return;
+  }
+  panel('Amigos 👥','Carregando…',[],{ic:'👥',duel:true});
+  try{
+    const me=await window.lpCloud.profileMe();
+    myNick=me&&me.nick;
+    if(!myNick)return nickCreate();
+    const claim=await window.lpCloud.coinClaim().catch(()=>null);
+    if(claim&&claim.total>0){
+      wal.c+=claim.total;saveWal();dirty();
+      const de=(claim.presentes||[]).map(g=>`@${g.de} mandou ●${g.amount}`).join(' · ');
+      panel('Presente! 🎁',`${de}. Total: ●${claim.total} moedas entraram na sua carteira.`,[
+        ['Valeu! Ver amigos',openFriends,'d-easy']
+      ],{ic:'🎁',duel:true});
+      return;
+    }
+    const [friends,reqs]=await Promise.all([window.lpCloud.friendList(),window.lpCloud.friendRequests()]);
+    const btns=[];
+    (reqs||[]).forEach(n=>btns.push([`💌 @${n} quer ser seu amigo|toque para responder`,()=>friendAnswer(n),'d-med']));
+    if((friends||[]).length)btns.push(['SEUS AMIGOS',null,'d-head']);
+    (friends||[]).forEach(f=>btns.push([`@${f.nick}|fase ${f.fase} · ★${f.estrelas} · 🔥${f.sequencia} dias`,()=>friendProfile(f),'d-easy']));
+    btns.push(['➕ Adicionar amigo|busque pelo @nick da pessoa',friendAdd,'d-med']);
+    btns.push(['Meu nick: @'+myNick+'|toque para trocar',nickCreate,'d-sub']);
+    btns.push(['Voltar',()=>show('home'),'d-sub']);
+    panel('Amigos 👥',friends&&friends.length?`Você é @${myNick}. Toque num amigo para ver o perfil, desafiar ou enviar moedas.`:`Você é @${myNick}. Ainda sem amigos por aqui — adicione pelo @nick ou mande o seu para a pessoa te adicionar.`,btns,{ic:'👥',duel:true});
+  }catch(e){socErr(e)}
+}
+async function nickCreate(){
+  const n=(prompt('Escolha seu @nick (3 a 16 letras minúsculas, números ou _):',myNick||'')||'').trim().toLowerCase().replace(/^@/,'');
+  if(!n)return myNick?openFriends():show('home');
+  try{const r=await window.lpCloud.profileSet(n);myNick=r.nick;openFriends()}
+  catch(e){panel('Nick não rolou',(e&&e.message)||'Tente outro nick.',[['Tentar de novo',nickCreate,'d-easy'],['Voltar',()=>show('home'),'d-sub']],{ic:'⚠️',duel:true})}
+}
+async function friendAdd(){
+  const n=(prompt('@nick do seu amigo:','')||'').trim().toLowerCase().replace(/^@/,'');
+  if(!n)return openFriends();
+  try{
+    const r=await window.lpCloud.friendSearch(n);
+    if(!r.found)return panel('Não achei',`Ninguém com o nick @${n} ainda. A pessoa precisa entrar com Google no jogo e criar o nick dela.`,[['Voltar',openFriends,'d-sub']],{ic:'🔎',duel:true});
+    if(r.relation==='me')return panel('Esse é você!',`@${n} é o seu próprio nick. Mande ele para a outra pessoa te adicionar.`,[['Voltar',openFriends,'d-sub']],{ic:'🪞',duel:true});
+    if(r.relation==='friends')return panel('Já são amigos',`Você e @${n} já são amigos.`,[['Voltar',openFriends,'d-sub']],{ic:'👥',duel:true});
+    if(r.relation==='sent')return panel('Pedido enviado',`Seu pedido para @${n} já foi enviado. É só a pessoa aceitar.`,[['Voltar',openFriends,'d-sub']],{ic:'💌',duel:true});
+    if(r.relation==='received')return friendAnswer(n);
+    panel(`@${n} encontrado!`,'Enviar pedido de amizade?',[
+      ['Enviar pedido',async()=>{try{await window.lpCloud.friendRequest(n);panel('Pedido enviado! 💌',`@${n} precisa aceitar na tela de Amigos.`,[['Voltar',openFriends,'d-easy']],{ic:'💌',duel:true})}catch(e){socErr(e)}},'d-easy'],
+      ['Voltar',openFriends,'d-sub']
+    ],{ic:'👥',duel:true});
+  }catch(e){socErr(e)}
+}
+function friendAnswer(n){
+  panel('Pedido de amizade',`@${n} quer ser seu amigo no Liga Pontos.`,[
+    ['Aceitar 🤝',async()=>{try{await window.lpCloud.friendRespond(n,true);openFriends()}catch(e){socErr(e)}},'d-easy'],
+    ['Recusar',async()=>{try{await window.lpCloud.friendRespond(n,false);openFriends()}catch(e){socErr(e)}},'d-hard'],
+    ['Depois',openFriends,'d-sub']
+  ],{ic:'💌',duel:true});
+}
+function friendProfile(f){
+  panel('@'+f.nick,`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`,[
+    ['⚔️ Desafiar para duelo|cria a sala e você manda o link',()=>odDoCreate(myNick,9),'d-easy'],
+    ['🎁 Enviar moedas|presente da sua carteira (máx. 100/dia)',()=>coinGift(f),'d-med'],
+    ['Voltar',openFriends,'d-sub']
+  ],{ic:'👥',duel:true});
+}
+async function coinGift(f){
+  const v=prompt(`Quantas moedas para @${f.nick}? Você tem ●${wal.c} (máx. 100 por dia):`,'50');
+  const amount=parseInt(v,10);
+  if(!amount||amount<1)return friendProfile(f);
+  panel('Enviando…','Um instante.',[],{ic:'🎁',duel:true});
+  try{
+    push();await chain.catch(()=>{});
+    const r=await window.lpCloud.coinSend(f.nick,amount);
+    wal.c=r.saldo;saveWal();dirty();
+    panel('Presente enviado! 🎁',`●${amount} moedas foram para @${f.nick}. Seu saldo: ●${wal.c}.`,[['Voltar',openFriends,'d-easy']],{ic:'🎁',duel:true});
+  }catch(e){socErr(e)}
+}
+$('openfriends').onclick=openFriends;
+
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;
 const limit=()=>rushMode?RUSH_INIT_MS:dailyMode?Math.round((N*N-rocks.size)*2.6)*1000:Math.round((N*N-rocks.size)*Math.max(1.4,4-(level-1)*.06)*(boss()?.8:1))*1000;
