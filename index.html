@@ -288,6 +288,8 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home.novice #openduel{grid-column:1/-1;height:60px}
 #home #authbtn{padding:8px;font-size:.64rem}
 #home #cloud{font-size:.58rem;min-height:.8em}
+#aboutlink{background:none;border:none;box-shadow:none;color:var(--mute);font-size:.56rem;padding:2px;letter-spacing:1px}
+#home.novice #aboutlink{display:none}
 #home #howto{padding:9px 12px;font-size:.66rem;line-height:1.55}
 /* Tela de jogo fixa e centralizada: tudo cabe em 100% sem cortar nem sobrar */
 body{height:100dvh;overflow:hidden}
@@ -631,6 +633,7 @@ main nav button{height:62px}
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
+<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.0 (beta)</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
 <div class="scr" id="ach-scr" hidden>
@@ -740,6 +743,15 @@ main nav button{height:62px}
 </div>
 <div class="crow"><div class="clabel"><b>Animações</b><small>Partículas, brilho e pulo</small></div><button id="anim" class="ctog"></button></div>
 <div class="crow"><div class="clabel"><b>Modo daltônico</b><small>Símbolos junto aos números</small></div><button id="blind" class="ctog"></button></div>
+</section>
+<section class="ccard">
+<div class="ctit">ℹ️ SOBRE</div>
+<p class="cdesc"><b style="color:#ffe600">Liga Pontos</b> · versão 1.0 (beta)<br>
+Um jogo da <b style="color:#7df9ff">Brazeo.AI</b><br>
+Desenvolvedor: Maycon Douglas<br>
+© 2026 Brazeo.AI. Todos os direitos reservados.<br>
+O nome Liga Pontos, a arte, as músicas e o código são de propriedade da Brazeo.AI. Jogar e compartilhar o link é livre; copiar ou redistribuir o jogo sem autorização, não.</p>
+<p class="cdesc"><a href="/privacidade.html" target="_blank" rel="noopener" style="color:#7df9ff">Política de privacidade</a> · Feito no Brasil 🇧🇷</p>
 </section>
 <section class="ccard danger">
 <div class="ctit">⚠ DADOS</div>
@@ -2566,6 +2578,10 @@ async function coinGift(f){
   }catch(e){socErr(e)}
 }
 $('openfriends').onclick=openFriends;
+$('aboutlink').onclick=()=>panel('Liga Pontos','Versão 1.0 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
+  ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
+  ['Voltar',()=>show('home'),'d-sub']
+],{ic:'ℹ️',duel:true});
 
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;

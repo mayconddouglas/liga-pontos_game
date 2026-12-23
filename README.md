@@ -45,3 +45,8 @@ bun run build   # build de produção (Vite)
 - `public/` — imagem de compartilhamento, ícones e página de privacidade.
 
 Deploy na [Vercel](https://vercel.com), com as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` configuradas no projeto.
+
+---
+
+**Liga Pontos v1.0 (beta)** — um jogo da **Brazeo.AI**, desenvolvido por Maycon Douglas.
+© 2026 Brazeo.AI. Todos os direitos reservados.
