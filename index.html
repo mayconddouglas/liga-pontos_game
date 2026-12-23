@@ -289,6 +289,18 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home #authbtn{padding:8px;font-size:.64rem}
 #home #cloud{font-size:.58rem;min-height:.8em}
 #home #howto{padding:9px 12px;font-size:.66rem;line-height:1.55}
+/* Tela de jogo fixa e centralizada: tudo cabe em 100% sem cortar nem sobrar */
+body{height:100dvh;overflow:hidden}
+main{height:100dvh;width:min(100%,460px);display:flex;flex-direction:column;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+main header{margin-bottom:8px}
+main header button{height:44px}
+main .info{margin-bottom:6px}
+#clock{height:22px;margin-bottom:10px;flex:none}
+canvas#c{width:min(100%,calc(100dvh - 318px));margin:auto;flex:none}
+#msg{min-height:2.3em;margin:10px 0 2px;font-size:.74rem;line-height:1.45}
+main nav{margin-top:auto}
+main nav button{height:62px}
+#quit{margin:0 0 8px;padding:9px}
 @media (max-height:700px){
   #home .title{font-size:1.65rem}
   #home .tiles button,#home #openfriends{height:56px}
