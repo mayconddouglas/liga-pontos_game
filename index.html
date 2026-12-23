@@ -1022,6 +1022,17 @@ function wake(){
 }
 addEventListener('pointerup',wake);addEventListener('click',wake);
 const fx=(f,d=.15,delay=0)=>sfx&&tone(f,d,.045*cfg.sv/70+.0001,'square',delay);
+// Clique retrô em todos os botões (respeita o liga/desliga de Efeitos)
+addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('button');
+  if(!b||b.disabled||!sfx)return;
+  wake();
+  const big=b.id==='resume'||b.id==='play'||b.classList.contains('big');
+  const back=/voltar|sair|depois|agora não/i.test(b.textContent)||b.classList.contains('d-sub');
+  if(big){fx(659,.09);fx(988,.14,.07)}
+  else if(back)fx(330,.08);
+  else fx(523,.07);
+},true);
 function party(){
   [0,4,7,12].forEach((n,i)=>fx(NOTE(n+12),.35,i*.11));
   buzz([40,40,80]);
