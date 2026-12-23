@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liga Pontos</title>
+<title>Liga Pontos — ligue os pontos, preencha tudo</title>
+<meta name="description" content="Puzzle arcade retrô: ligue os pontos da mesma cor sem cruzar as linhas e preencha todas as casas. Campanha, fase do dia, corrida pelo ranking e duelo justo para dois jogadores.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Liga Pontos">
+<meta property="og:title" content="Liga Pontos — ligue os pontos, preencha tudo">
+<meta property="og:description" content="Puzzle arcade retrô: ligue os pontos da mesma cor sem cruzar as linhas e preencha todas as casas. Jogue grátis no navegador.">
+<meta property="og:url" content="https://ligapontos.vercel.app/">
+<meta property="og:image" content="https://ligapontos.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a2b">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e1020;--board:#171a30;--line:#2b2f52;--ink:#eef0ff;--mute:#9297c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -20,7 +31,7 @@ p{color:var(--mute);font-size:.7rem;line-height:1.7;min-height:2.4em}
 .snd{grid-template-columns:1fr 1fr}
 .fx{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-.fx{z-index:10}
+.fx{z-index:4}
 #bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 body{min-height:100vh;--tint:#123a6b;background:radial-gradient(circle at 50% 0,var(--tint),var(--bg) 70%) fixed}
 main{position:relative;z-index:1;align-self:flex-start}
@@ -60,7 +71,7 @@ textarea{width:250px;height:90px;background:#000;color:#fff;border:2px solid #9a
 .crow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .clabel{display:flex;flex-direction:column;gap:2px;min-width:0}
 .clabel b{font-size:.7rem;color:#fff;font-weight:700}
-.clabel small{font-size:.5rem;color:var(--mute);line-height:1.3}
+.clabel small{font-size:.62rem;color:var(--mute);line-height:1.3}
 .cright{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .cpct{font-size:.65rem;color:#ffe600;min-width:38px;text-align:right}
 button.ctog{width:68px;padding:7px 4px;font-size:.58rem;text-align:center}
@@ -74,7 +85,7 @@ button.ctog.off{background:#23234a;color:#9da2cc;border-color:#555890 #101028 #1
 #trk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#1e1e5c;border-color:#7c7ce0 #101040 #101040 #7c7ce0;overflow:hidden}
 #trk-name{font-size:.6rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #trk-num{font-size:.48rem;color:#ffe600}
-.cdesc{margin:0;min-height:0;font-size:.54rem;color:#d6a6b2;line-height:1.5}
+.cdesc{margin:0;min-height:0;font-size:.64rem;color:#d6a6b2;line-height:1.5}
 #wipe{width:100%;padding:11px 8px;font-size:.64rem;background:#5e1414;color:#ffd0d0;border-color:#c95858 #2d0707 #2d0707 #c95858}
 #wipe.armed{background:#e60000;color:#fff;border-color:#ff9a9a #7a0000 #7a0000 #ff9a9a}
 #ok{width:100%;padding:13px 10px;font-size:.82rem;background:#e60000;border-color:#ff8a8a #7a0000 #7a0000 #ff8a8a}
@@ -118,10 +129,10 @@ input[type=range]{width:220px;accent-color:#ffe600}
 #path .tag.n{background:#00e5ff;color:#0b0b3b}
 #path small{display:block;color:#ffe600;font-size:.62rem;line-height:1}
 #path button:disabled small{color:#757bb0;font-size:.7rem}
-.mleg{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.5rem;color:var(--mute)}
+.mleg{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.6rem;color:var(--mute)}
 .mleg span{display:inline-flex;align-items:center;gap:4px}
 .mleg i{display:inline-block;width:10px;height:10px;border:2px solid #000}
-.lg-done{background:#00913a}.lg-cur{background:#e60000;outline:1px solid #ffe600}.lg-boss{background:#9b5b00;outline:1px solid #ffe600}.lg-lock{background:#16164a;border-color:#3a3e78!important}
+.lg-done{background:#00913a}.lg-cur{background:#3b3bd6;outline:2px solid #ffe600}.lg-boss{background:#9b5b00;outline:1px solid #ffe600}.lg-lock{background:#16164a;border-color:#3a3e78!important}
 #mplay{width:100%;font-size:.82rem;padding:12px 8px;background:#e60000;border-color:#ff8a8a #7a0000 #7a0000 #ff8a8a}
 .scr>*{flex-shrink:0}
 .scr button{min-width:190px}
@@ -141,7 +152,7 @@ input[type=range]{width:220px;accent-color:#ffe600}
 #stars b.off{color:#2f326b;text-shadow:2px 2px 0 #090924}
 @keyframes drop{from{opacity:0;transform:translateY(-60px) scale(1.8)}}
 .calm #stars b{animation:none}
-#e-tip{font-size:.52rem;color:#c7ccf7;min-height:1em}
+#e-tip{font-size:.64rem;color:#c7ccf7;min-height:1em}
 .egain-wrap{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:24px}
 #gain{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:.66rem;color:#ffe600}
 #gain span{background:#000;border:2px solid #ffe600;padding:4px 9px;color:#ffe600}
@@ -150,11 +161,11 @@ input[type=range]{width:220px;accent-color:#ffe600}
 .estats{background:#000;border:2px solid #3b3bd6;padding:9px 8px}
 .erow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .erow div{display:flex;flex-direction:column;gap:3px}
-.erow small{font-size:.48rem;color:var(--mute)}
+.erow small{font-size:.58rem;color:var(--mute)}
 .erow b{font-size:.78rem;color:#fff}
 .erow div:last-child b{color:#ffe600}
 .eboss{background:#000;border:2px solid #2a2e78;padding:8px}
-#e-next{display:block;font-size:.52rem;color:var(--mute);margin-bottom:6px}
+#e-next{display:block;font-size:.62rem;color:var(--mute);margin-bottom:6px}
 #e-seg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 #e-seg i{height:8px;background:#25255a}
 #e-seg i.on{background:#00e640}
@@ -217,7 +228,8 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 .hud{display:flex;gap:8px;align-items:center}
 .hud span{background:#000;border:2px solid #9a9aff;padding:10px 10px;font-size:.8rem;color:#ffe600;white-space:nowrap}
 .hud-btns{margin-left:auto;display:flex;gap:6px}
-.hud button{margin-left:0;width:44px;height:42px;padding:0;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.hud button{margin-left:0;min-width:58px;height:42px;padding:2px 6px;font-size:1.05rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
+.hud button small{font-size:.52rem;color:var(--mute)}
 #homerank{background:#2d1b69;border-color:#b48cff #140a36 #140a36 #b48cff}
 #home .title{font-size:3.2rem}
 .logo{display:flex;align-items:center;justify-content:center}
@@ -234,15 +246,23 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 @keyframes pulse{50%{transform:scale(1.035)}}
 #play{font-size:.7rem;padding:10px;background:#25255a}
 #homerush{width:100%;padding:12px 12px;font-size:.78rem;background:linear-gradient(180deg,#ff9d00,#d95300);color:#fff;border-color:#ffe49c #7a2800 #7a2800 #ffe49c;text-shadow:2px 2px 0 #591c00;line-height:1.25}
-#homerush small{display:block;font-size:.5rem;color:#fff5c2;margin-top:4px;text-shadow:none}
+#homerush small{display:block;font-size:.64rem;color:#fff5c2;margin-top:4px;text-shadow:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tiles button{height:82px;font-size:.68rem}
+.tiles button{height:82px;font-size:.76rem}
 .tiles em{display:block;font-style:normal;font-size:1.7rem;margin-bottom:6px}
 #openmap{background:#00913a;border-color:#6dffa0 #00501f #00501f #6dffa0}
 #openduel{background:#8a2be2;border-color:#d0a0ff #4a0f80 #4a0f80 #d0a0ff}
 #homeshop{background:#d96a00;border-color:#ffc080 #7a3c00 #7a3c00 #ffc080}
 #authbtn{font-size:.68rem;padding:10px;background:#25255a}
-#cloud{font-size:.55rem;margin:0}
+#cloud{font-size:.64rem;margin:0}
+#howto{display:none;margin:0;padding:12px 14px;background:#000;border:2px solid #9a9aff;color:#fff;font-size:.72rem;line-height:1.7}
+#home.novice #howto{display:block}
+#home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard{display:none}
+#home.novice #openduel{grid-column:1/-1;height:64px}
+#home.novice .hud{justify-content:flex-end}
+#clock.calm{border-color:#00b8e6}
+.sitem button.low,.scard button.low{opacity:.45;filter:grayscale(.85);background:#23234a;color:#9da2cc;border-color:#555890 #101028 #101028 #555890;box-shadow:none;font-size:.46rem}
+#path button.done.cur{background:#00913a;border-color:#ffe600 #00501f #00501f #ffe600;box-shadow:0 0 0 4px #ffe600,4px 4px 0 #000}
 .floats i{position:absolute;width:26px;height:26px;border:5px solid;border-color:#ffffff99 #00000088 #00000088 #ffffff99;background:#00e5ff;left:6%;top:18%;opacity:.7;animation:float 5s ease-in-out infinite}
 .floats i:nth-child(2){left:86%;top:24%;background:#ffe600;animation-delay:-1s}
 .floats i:nth-child(3){left:4%;top:62%;background:#ff4fb0;animation-delay:-2s}
@@ -542,9 +562,10 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 <div class="scr" id="home">
 <div class="floats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="wrap">
-<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="homerank" aria-label="Ranking">👑</button><button id="homecfg" aria-label="Ajustes">⚙</button></div></div>
+<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="homerank" aria-label="Ranking">👑<small>Ranking</small></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
 <div class="title">LIGA<br>PONTOS</div>
 <div class="logo" aria-hidden="true"><i></i><s></s><i></i></div>
+<p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas.</p>
 <div class="goal"><b id="hw"></b><div id="seg"></div></div>
 <div class="drow">
 <button id="homedaily">📅 FASE DO DIA<small id="hd-sub"></small></button>
@@ -597,7 +618,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 </div></div>
 <div id="map-scroll"><div id="map-stage"><svg id="map-svg" aria-hidden="true"></svg><div id="path"></div></div></div>
 <div class="mbot"><div class="minner">
-<div class="mleg"><span><i class="lg-done"></i>Feita</span><span><i class="lg-cur"></i>Aqui</span><span><i class="lg-boss"></i>Chefe</span><span><i class="lg-lock"></i>Bloq.</span></div>
+<div class="mleg"><span><i class="lg-done"></i>Feita</span><span><i class="lg-cur"></i>Próxima</span><span><i class="lg-boss"></i>Chefe</span><span><i class="lg-lock"></i>Bloq.</span></div>
 <button id="mplay"></button>
 </div></div>
 </div>
@@ -677,6 +698,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 <div class="ctit">⚠ DADOS</div>
 <p class="cdesc">Apaga fases, estrelas, dicas e moedas do cartão atual.</p>
 <button id="wipe">Zerar progresso</button>
+<p class="cdesc"><a href="/privacidade.html" target="_blank" rel="noopener" style="color:#7df9ff">Política de privacidade</a></p>
 </section>
 </div></div>
 <div class="cbot"><div class="minner"><button class="go" id="ok">✓ PRONTO</button></div></div>
@@ -774,7 +796,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 <button id="quit">Desistir</button>
 <nav><button id="undo"></button><button id="reset"></button><button id="hint" class="item"></button><button id="addt" class="item"></button><button id="frz" class="item"></button></nav>
 </main>
-<script type="module" src="/src/firebase-cloud.ts"></script>
+<script type="module" src="/src/supabase-cloud.ts"></script>
 <script>
 const PALETTES=[
   {id:'arc',name:'Arcade 90s',desc:'Cores clássicas vibrantes',price:0,c:['#ff1f1f','#00e5ff','#ffe600','#00e640','#c040ff','#ff8c00','#ff4fb0','#2f6bff','#ffffff','#00c9a7']},
@@ -964,7 +986,7 @@ const fx=(f,d=.15,delay=0)=>sfx&&tone(f,d,.045*cfg.sv/70+.0001,'square',delay);
 function party(){
   [0,4,7,12].forEach((n,i)=>fx(NOTE(n+12),.35,i*.11));
   buzz([40,40,80]);
-  for(let i=0;i<(cfg.anim?50:0);i++){const e=document.createElement('i');e.className='fx';e.style.cssText=`left:${Math.random()*100}%;background:${COL[i%10]};animation-delay:${Math.random()*.5}s`;document.body.append(e);setTimeout(()=>e.remove(),2700)}
+  for(let i=0;i<(cfg.anim?32:0);i++){const e=document.createElement('i');e.className='fx';e.style.cssText=`left:${Math.random()*100}%;background:${COL[i%10]};animation-delay:${Math.random()*.5}s`;document.body.append(e);setTimeout(()=>e.remove(),2700)}
 }
 try{best=Math.max(1,+localStorage.getItem('lp-best')||1);level=best}catch(e){}
 
@@ -983,7 +1005,7 @@ function rushBoardCfg(st){
 function generate(){
   const dow=dailyMode?new Date().getDay():0;
   const rc=rushMode?rushBoardCfg(rushStage):null;
-  seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):level*7919;
+  seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):(duel&&duel.seeds?duel.seeds[duel.turn]:level*7919);
   N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):Math.min(12,4+Math.floor((level-1)/4));
   // depois do maior tabuleiro, menos cores = caminhos mais longos
   const k=rushMode?N:dailyMode?N:(N<10?N:10-level%3);
@@ -1017,7 +1039,7 @@ function load(keepClock=false){
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
-    $('msg').textContent=rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'Rejogando a Fase do Dia!':'📅 Fase do Dia: vença para manter sua sequência!'):(['Siga a mão: ligue os pontos da mesma cor.','Lembre: todas as casas precisam ser preenchidas.','E as linhas não podem se cruzar.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':'Ligue as cores e preencha tudo.'));
+    $('msg').textContent=duel?`Jogador ${duel.turn+1}: seu tabuleiro é exclusivo — mesma dificuldade, desenho diferente.`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'Rejogando a Fase do Dia!':'📅 Fase do Dia: vença para manter sua sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':'Ligue as cores e preencha tudo.'));
   }
   draw();
 }
@@ -1271,6 +1293,8 @@ function draw(){
   applyWorldTheme(level);
   $('st').innerHTML=rushMode?`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>${rushCleared} feitas</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`:`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`;
   const goOn=!!(card[slot]||hasProgress()),left_=(10-best%10)%10;
+  const novice=!hasProgress()&&!Object.keys(got).length;
+  $('home').classList.toggle('novice',novice);
   $('resume').hidden=!goOn;$('resume').innerHTML=`▶ CONTINUAR<small>Fase ${best}</small>`;
   $('play').textContent=goOn?'Novo jogo':'▶ JOGAR';$('play').classList.toggle('big',!goOn);
   $('hr-sub').textContent=rushBestSc>0?`Recorde: ${rushBestSc} pts · ${rushBestSt} fase${rushBestSt===1?'':'s'}`:'60s · Suba no Top 20!';
@@ -1284,6 +1308,7 @@ function draw(){
   document.body.classList.toggle('calm',!cfg.anim);
   label('undo','↶','Desfazer');label('reset','↻','Reiniciar');label('hint','💡','Dica',hints,60);
   label('addt','⏱','+30s',wal.t,40);label('frz','❄','Congelar',wal.f,50);$('shop').textContent=`●${wal.c} +`;
+  if(noClock()){label('addt','☮','Sem tempo');label('frz','☮','Sem tempo')}
   const tog=(id,on)=>{const el=$(id);el.textContent=on?'SIM':'NÃO';el.className=`ctog ${on?'on':'off'}`};
   tog('mus',music);tog('sfx',sfx);
   $('mv-box').classList.toggle('muted',!music);
@@ -1331,7 +1356,7 @@ function check(){
         load(true);
         return;
       }
-      const stars=!used&&moves<=sol.length?3:moves<=sol.length+3?2:1,secs=Math.max(1,Math.round((limit()-left)/1000));
+      const stars=!used&&moves<=sol.length?3:moves<=sol.length+3?2:1,secs=noClock()?Math.max(1,Math.round((Date.now()-t0)/1000)):Math.max(1,Math.round((limit()-left)/1000));
       if(dailyMode){
         const isFirst=!dailyDone(),prize=isFirst&&stars===3;
         let gain=0;
@@ -1438,7 +1463,7 @@ $('hint').onclick=()=>{
   if(i<0)i=sol.findIndex((_,j)=>!done(j));
   if(i<0)i=sol.findIndex((_,j)=>!right(j));
   if(i<0)return;
-  if(hints<1){if(!pay(60))return;hints++}
+  if(hints<1){if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
   hist.push(paths.map(p=>[...p]));hints--;used=true;started=true;save('lp-hints',hints);auto();
   // remove apenas linhas que realmente cruzam o caminho da dica
   const usedCells=new Set(sol[i]);
@@ -1544,7 +1569,7 @@ $('re-save').onclick=async()=>{
 $('re-again').onclick=startRush;
 $('re-rank').onclick=()=>{endRush();openAch('rank','rush')};
 $('re-home').onclick=()=>{endRush();level=best;draw();show('home')};
-let aTab='ach',rMode='rush',rSrc='local',rRows=null,rRushRows=null,rNick='',rDelArmed=false;
+let aTab='ach',rMode='rush',rSrc='global',rRows=null,rRushRows=null,rNick='',rDelArmed=false;
 try{rNick=localStorage.getItem('lp-nick')||''}catch(e){}
 function setRMsg(txt,bad=false){const el=$('r-msg');el.textContent=txt;el.classList.toggle('bad',bad);el.hidden=!txt}
 function renderRankTabs(){
@@ -1748,7 +1773,7 @@ async function loadRank(){
 function openAch(tab='ach',mode){
   aTab=tab;rDelArmed=false;
   if(mode==='rush'||mode==='camp')rMode=mode;
-  else if(tab==='rank'&&!mode)rMode='rush';
+  else if(tab==='rank'&&!mode){rMode='rush';rSrc='global'}
   [...$('a-tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===aTab));
   const isRank=aTab==='rank';
   $('a-title').textContent=isRank?'RANKING':'CONQUISTAS';
@@ -1796,10 +1821,12 @@ function openAch(tab='ach',mode){
 });
 // explica cada obstáculo na primeira vez que aparece
 function intro(){
-  const t=rocks.size&&!cfg.sawR?['sawR','Novidade: pedra','Os blocos cinza são bloqueados. Contorne por outro caminho.']:walls.size&&!cfg.sawW?['sawW','Novidade: parede','As barras laranja impedem passar de uma casa para a outra.']:null;
-  if(!t)return;
-  cfg[t[0]]=true;save('lp-cfg',JSON.stringify(cfg));
-  panel(t[1],t[2],[['Entendi',()=>show()]]);
+  const news=[];
+  if(rocks.size&&!cfg.sawR)news.push(['sawR','🪨 Pedra: os blocos cinza são casas bloqueadas. Contorne por outro caminho.']);
+  if(walls.size&&!cfg.sawW)news.push(['sawW','🚧 Parede: as barras laranja impedem passar de uma casa para a outra.']);
+  if(!news.length)return;
+  news.forEach(n=>cfg[n[0]]=true);save('lp-cfg',JSON.stringify(cfg));
+  panel(news.length>1?'Novidades: pedra e parede':news[0][0]==='sawR'?'Novidade: pedra':'Novidade: parede',news.map(n=>n[1]).join(' '),[['Entendi',()=>show()]]);
 }
 function win(n,prize=false,gain=0,secs=0,isDaily=false){
   const l=level,isBoss=!isDaily&&boss(),w=world(l)[0],ideal=sol.length,m=moves,usedHint=used;
@@ -1809,7 +1836,8 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
     $('e-badge').className=isBoss?'b':'';
     $('e-badge').textContent=isDaily?`📅 FASE DO DIA · ${dayLabel(dailyKey)}`:isBoss?`⚠ CHEFE ${l} DERROTADO`:`FASE ${l} · ${w}`;
     $('e-title').textContent=n===3?'PERFEITO!':n===2?'MUITO BEM!':'CONCLUÍDA!';
-    $('stars').innerHTML=[0,1,2].map(i=>`<b class="${i===1?'mid ':''}${i<n?'on':'off'}" style="animation-delay:${i*.22}s">${i<n?'★':'☆'}</b>`).join('');
+    $('stars').innerHTML=[0,1,2].map(i=>`<b class="${i===1?'mid ':''}${i<n?'on':'off'}" style="animation-delay:${i*.12}s">${i<n?'★':'☆'}</b>`).join('');
+    $('stars').setAttribute('aria-label',`${n} de 3 estrelas`);
     $('e-tip').textContent=n===3?'Desempenho perfeito!':usedHint?'Tente sem dica para ★★★':`Em até ${ideal} jogadas = ★★★`;
     const parts=[];
     if(gain)parts.push(`<span>+${gain} ● moedas</span>`);
@@ -1867,25 +1895,24 @@ function openMap(p=(level-1)/20|0){
   $('wbar').style.width=`${cleared*5}%`;
   $('mplay').textContent=`▶ JOGAR FASE ${best}`;
   const pathEl=$('path');pathEl.innerHTML='';
-  const cur=Math.min(level,best);
+  const cur=best; // PRÓX = próxima fase a jogar, não a última concluída
   let targetBtn=null;
   for(let i=1;i<=20;i++){
     const l=p*20+i,b=document.createElement('button'),n=got[l]||0,isBoss=l%10===0;
-    const isCur=l===cur,isNext=l===best&&best!==cur,locked=l>best;
+    const isNext=l===cur,locked=l>best;
     b.dataset.l=l;
     const cls=[];
     if(isBoss)cls.push('boss');
-    if(n>0&&!isCur)cls.push('done');
+    if(n>0)cls.push('done');
     if(isNext)cls.push('next');
-    if(isCur)cls.push('cur');
     b.className=cls.join(' ');
     b.disabled=locked;
-    const tag=isCur?'<span class="tag">AQUI</span>':isNext?'<span class="tag n">PRÓX</span>':isBoss?'<span class="tag b">☠ CHEFE</span>':'';
+    const tag=isNext?'<span class="tag n">PRÓX</span>':isBoss?'<span class="tag b">☠ CHEFE</span>':'';
     const sub=locked?'🔒':`${'★'.repeat(n)}${'☆'.repeat(3-n)}`;
     b.innerHTML=`${tag}<span>${l}</span><small>${sub}</small>`;
     b.onclick=()=>go(l);
     pathEl.append(b);
-    if(isCur)targetBtn=b;else if(!targetBtn&&isNext)targetBtn=b;
+    if(isNext)targetBtn=b;
   }
   show('map');
   requestAnimationFrame(()=>{
@@ -1904,7 +1931,7 @@ $('openmap').onclick=$('tomap').onclick=()=>{dailyMode=false;openMap()};
 $('homedaily').onclick=goDaily;
 $('homerush').onclick=startRush;
 $('openach').onclick=()=>openAch('ach');
-$('homerank').onclick=()=>{rSrc=window.lpCloud&&window.lpCloud.currentUser?'global':'local';openAch('rank','rush')};
+$('homerank').onclick=()=>{rSrc='global';openAch('rank','rush')};
 $('a-back').onclick=$('a-back-bot').onclick=()=>{draw();show('home')};
 $('wp').onclick=()=>openMap(page-1);$('wn').onclick=()=>openMap(page+1);
 $('mjump').onclick=()=>openMap((best-1)/20|0);
@@ -1955,7 +1982,7 @@ function loop(t){
   }
   render();requestAnimationFrame(loop);
 }
-$('undo').onclick=()=>{if(won||!hist.length)return;paths=hist.pop();linked=sol.filter((_,i)=>done(i)).length;draw()};
+$('undo').onclick=()=>{if(won||!hist.length)return;if(duel&&duel.live)duel.undos++;paths=hist.pop();linked=sol.filter((_,i)=>done(i)).length;draw()};
 let from;
 const sim=v=>v?'sim':'não';
 function cfgUI(persist=false){
@@ -2217,32 +2244,55 @@ const quitDuel=()=>{endDuel();level=best;load();show('home')};
 function openDuel(){
   endRush();
   score=[0,0];
-  panel('Duelo','Dois jogadores no mesmo tabuleiro, um de cada vez. Vence quem completar mais rápido.',[
+  panel('Duelo justo','Cada jogador recebe um tabuleiro DIFERENTE, com a mesma dificuldade — ninguém copia a solução do outro. O tempo do primeiro fica lacrado até o fim. Jogada extra soma +2s e desfazer soma +1s. Quem começa alterna a cada revanche.',[
     ['Fácil · 4×4',()=>newRound(1),'d-easy'],
     ['Médio · 6×6',()=>newRound(9),'d-med'],
     ['Difícil · 9×9',()=>newRound(21),'d-hard'],
     ['Voltar',()=>show('home'),'d-sub']
   ],{ic:'⚔️',duel:true});
 }
-function newRound(base){duel={base,lvl:base+(Math.random()*4|0),turn:0,times:[],live:false};ready()}
+// Duelo justo: mesma fase/receita (tamanho, cores, pedras e paredes iguais),
+// mas semente diferente por jogador = desenho diferente, impossível copiar.
+// Tempo lacrado, penalidade por jogada extra/desfazer e largada alternada.
+function newRound(base,starter=0){
+  const match=(Math.random()*2147483647)|0;
+  duel={base,lvl:base+(Math.random()*4|0),seeds:[match,match^0x9e3779b9],order:[starter,1-starter],idx:0,turn:starter,times:[null,null],stats:[null,null],undos:0,live:false};
+  ready();
+}
 function ready(){
-  panel(`Jogador ${duel.turn+1}`,'Pegue o celular! O cronômetro começa ao tocar em Começar.',[
-    ['▶ Começar',()=>{document.body.classList.add('duel');level=duel.lvl;duel.live=true;load();show()}],
+  const second=duel.idx===1,other=duel.order[0]+1;
+  panel(`Jogador ${duel.turn+1}`,second?`Sua vez! Tabuleiro novo, mesma dificuldade — e o tempo do Jogador ${other} está lacrado até você terminar. O cronômetro começa ao tocar em Começar.`:'Pegue o celular! Seu tabuleiro é exclusivo desta rodada. O cronômetro começa ao tocar em Começar.',[
+    ['▶ Começar',()=>{document.body.classList.add('duel');level=duel.lvl;duel.undos=0;duel.live=true;load();show()}],
     ['Sair do duelo',quitDuel,'d-sub']
   ],{ic:duel.turn?'🔵':'🔴',duel:true,score:[`J1: ${score[0]}`,`J2: ${score[1]}`]});
 }
+function duelAdjusted(d,p){
+  const t=d.times[p];if(t===null||t===Infinity)return Infinity;
+  const st=d.stats[p]||{moves:0,undos:0,ideal:0};
+  return t+Math.max(0,st.moves-st.ideal)*2000+st.undos*1000;
+}
 function duelEnd(ms){
-  const d=duel;d.live=false;d.times.push(ms);won=true;
+  const d=duel;d.live=false;won=true;
+  d.times[d.turn]=ms;
+  d.stats[d.turn]={moves,undos:d.undos,ideal:sol.length};
+  paths=sol.map(()=>[]);draw(); // apaga a solução da tela antes de passar o celular
+  $('msg').textContent='🔒 Tempo lacrado!';
   setTimeout(()=>{
     if(duel!==d)return;
-    if(!d.turn){d.turn=1;ready();return}
-    const[a,b]=d.times,w=a===b?-1:a<b?0:1,f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1)+'s';
+    if(d.idx===0){d.idx=1;d.turn=d.order[1];ready();return}
+    const adj=[duelAdjusted(d,0),duelAdjusted(d,1)];
+    const w=adj[0]===adj[1]?-1:adj[0]<adj[1]?0:1;
+    const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1)+'s';
+    const line=p=>{
+      const st=d.stats[p],pen=adj[p]===Infinity?0:adj[p]-d.times[p];
+      return `J${p+1}: ${f(d.times[p])}${pen?` +${(pen/1000).toFixed(0)}s de penalidade (${st.moves} jogadas, ${st.undos} desfazer)`:''} = ${f(adj[p])}`;
+    };
     if(w>=0)score[w]++;
-    panel(w<0?'Empate!':`Jogador ${w+1} venceu!`,`Tempo J1: ${f(a)} · Tempo J2: ${f(b)}`,[
-      ['↻ Revanche',()=>newRound(d.base)],
+    panel(w<0?'Empate!':`Jogador ${w+1} venceu!`,`${line(0)} · ${line(1)}`,[
+      ['↻ Revanche (outro começa)',()=>newRound(d.base,1-d.order[0])],
       ['Sair do duelo',quitDuel,'d-sub']
     ],{ic:w<0?'🤝':'🏆',duel:true,score:[`J1: ${score[0]}`,`J2: ${score[1]}`]});
-  },900);
+  },650);
 }
 setInterval(()=>{if(duel&&duel.live)$('msg').textContent=`Jogador ${duel.turn+1}: ${((Date.now()-t0)/1000).toFixed(0)}s`},300);
 $('quit').onclick=()=>{if(duel&&duel.live)duelEnd(Infinity)};
@@ -2250,7 +2300,16 @@ $('opencard').onclick=()=>openCard();$('openduel').onclick=openDuel;
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;
 const limit=()=>rushMode?RUSH_INIT_MS:dailyMode?Math.round((N*N-rocks.size)*2.6)*1000:Math.round((N*N-rocks.size)*Math.max(1.4,4-(level-1)*.06)*(boss()?.8:1))*1000;
+// tutorial sem relógio: nas fases 1-3 o tempo não acaba nem reinicia a fase
+const noClock=()=>!rushMode&&!dailyMode&&!duel&&level<=3;
 function paint(){
+  if(noClock()){
+    $('clock').classList.add('calm');
+    $('bar').style.width='100%';$('bar').style.background='#00b8e6';
+    $('sec').textContent='☮ SEM PRESSA';
+    return;
+  }
+  $('clock').classList.remove('calm');
   const denom=rushMode?Math.max(RUSH_INIT_MS,left):limit();
   const p=Math.max(left,0)/denom,s=Math.ceil(Math.max(left,0)/1000);
   $('bar').style.width=Math.min(p,1)*100+'%';$('bar').style.background=rushMode&&left>RUSH_INIT_MS?'#00e5ff':p>.5?'#00b833':p>.2?'#e6a800':'#e60000';
@@ -2261,6 +2320,7 @@ setInterval(()=>{
   // pausa nos menus e com o app em segundo plano
   if(!started||won||duel||document.hidden||!['home','map','end','cfg','panel','pause','card','shop-scr','ach-scr','rush-end'].every(id=>$(id).hidden))return;
   if(frozen>0){frozen-=Math.min(dt,500);$('bar').style.background='#00b8e6';if(frozen<=0)paint();return}
+  if(noClock())return;
   left-=Math.min(dt,500);paint();
   const s=Math.ceil(left/1000);
   if(s!==lastSec&&s<=10&&s>0){lastSec=s;fx(880,.06);if(s<=5)fx(1320,.06,.5)}
@@ -2352,9 +2412,9 @@ function renderShop(){
       const em=document.createElement('em');em.textContent=r.have;
       tx.append(b,sm,em);
       const btn=document.createElement('button');
-      btn.textContent=`● ${r.price}`;
+      btn.textContent=wal.c<r.price?`Sem saldo · ${r.price}●`:`● ${r.price}`;
       if(r.skip)btn.classList.add('skip');
-      if(wal.c<r.price)btn.classList.add('low');
+      if(wal.c<r.price){btn.classList.add('low');btn.setAttribute('aria-disabled','true')}
       btn.onclick=r.fn;
       el.append(ic,tx,btn);list.append(el);
     });
@@ -2394,7 +2454,7 @@ function renderShop(){
     const btn=document.createElement('button');
     if(eq){btn.textContent='✓ EM USO';btn.className='eq'}
     else if(owned){btn.textContent='USAR';btn.className='use'}
-    else{btn.textContent=`● ${item.price}`;if(wal.c<item.price)btn.classList.add('low')}
+    else{btn.textContent=wal.c<item.price?`Sem saldo · ${item.price}●`:`● ${item.price}`;if(wal.c<item.price){btn.classList.add('low');btn.setAttribute('aria-disabled','true')}}
     btn.onclick=e=>{
       e.stopPropagation();sPrev=item.id;
       if(eq)return;
@@ -2426,6 +2486,7 @@ function pay(price){
 }
 function boost(item,use){
   if(won)return;
+  if(noClock()){$('msg').textContent='Nesta fase não tem relógio. Sem pressa!';return}
   if(!wal[item]){if(!pay(item==='t'?40:50))return;wal[item]++}
   wal[item]--;use();started=true;saveWal();auto();draw();
 }
@@ -2439,12 +2500,12 @@ function pauseAudioUI(){
 }
 function openPause(){
   const filled=new Set(paths.flat()).size,total=N*N-rocks.size,pct=total?Math.round(filled*100/total):0;
-  const p=Math.max(left,0)/limit(),sec=Math.ceil(Math.max(left,0)/1000);
+  const p=noClock()?1:Math.max(left,0)/limit(),sec=Math.ceil(Math.max(left,0)/1000);
   $('p-lvl').textContent=rushMode?`⚡ Corrida · Fase ${rushStage} (${rushScore} pts)`:dailyMode?`Diária · ${dayLabel(dailyKey)}`:`Fase ${level} · ${world(level)[0]}`;
   $('p-boss').hidden=!boss();
   $('p-col').textContent=`${sol.filter((_,i)=>done(i)).length}/${sol.length}`;
   $('p-fill').textContent=`${pct}%`;
-  $('p-time').textContent=`${sec/60|0}:${String(sec%60).padStart(2,'0')}`;
+  $('p-time').textContent=noClock()?'Sem pressa':`${sec/60|0}:${String(sec%60).padStart(2,'0')}`;
   $('p-time').style.color=frozen>0?'#00e5ff':p>.5?'#00e640':p>.2?'#ffe600':'#ff4d6d';
   $('p-bar').style.width=`${pct}%`;
   $('p-foot').textContent=`★ ${Object.values(got).reduce((a,n)=>a+n,0)}   ● ${wal.c}`;
