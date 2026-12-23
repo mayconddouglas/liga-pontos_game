@@ -1,0 +1,199 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation blueprints
+    function isValidWal(w) {
+      return w is map &&
+        w.keys().hasAll(['c', 't', 'f']) &&
+        w.keys().hasOnly(['c', 't', 'f']) &&
+        w.c is int && w.c >= 0 && w.c < 10000000 &&
+        w.t is int && w.t >= 0 && w.t < 10000000 &&
+        w.f is int && w.f >= 0 && w.f < 10000000;
+    }
+
+    function isValidCfg(c) {
+      return c is map &&
+        c.keys().hasAll(['mv', 'sv', 'vib', 'anim', 'blind', 'vp']) &&
+        c.keys().hasOnly(['mv', 'sv', 'vib', 'anim', 'blind', 'vp', 'sawR', 'sawW', 'pal', 'blk', 'trl', 'own', 'day', 'str', 'bstr', 'dcnt', 'ach']) &&
+        c.mv is number && c.mv >= 0 && c.mv <= 100 &&
+        c.sv is number && c.sv >= 0 && c.sv <= 100 &&
+        c.vib is bool &&
+        c.anim is bool &&
+        c.blind is bool &&
+        c.vp is int && c.vp >= 1 && c.vp <= 3 &&
+        (!('sawR' in c) || c.sawR is bool) &&
+        (!('sawW' in c) || c.sawW is bool) &&
+        (!('pal' in c) || c.pal in ['arc', 'neon', 'past', 'fire', 'ice', 'gb']) &&
+        (!('blk' in c) || c.blk in ['cls', 'rnd', 'gem', 'pix', 'glo']) &&
+        (!('trl' in c) || c.trl in ['ene', 'bub', 'str', 'rbw', 'zap']) &&
+        (!('own' in c) || (c.own is list && c.own.size() <= 30 && c.own.hasOnly(['p:neon', 'p:past', 'p:fire', 'p:ice', 'p:gb', 'b:rnd', 'b:gem', 'b:pix', 'b:glo', 't:bub', 't:str', 't:rbw', 't:zap']))) &&
+        (!('day' in c) || (c.day is string && c.day.size() <= 10 && (c.day == '' || c.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))) &&
+        (!('str' in c) || (c.str is int && c.str >= 0 && c.str <= 10000)) &&
+        (!('bstr' in c) || (c.bstr is int && c.bstr >= 0 && c.bstr <= 10000)) &&
+        (!('dcnt' in c) || (c.dcnt is int && c.dcnt >= 0 && c.dcnt <= 10000)) &&
+        (!('ach' in c) || (c.ach is list && c.ach.size() <= 30 && c.ach.hasOnly(['f1', 'l10', 'w1', 'w2', 'w3', 's10', 's30', 'b3', 'd1', 'st3', 'st7', 'c1', 'r5', 'r10', 'rp1k'])));
+    }
+
+    function isValidCardSlot(slot) {
+      return slot == null || (
+        slot is map &&
+        slot.keys().hasAll(['b', 'h', 'w', 's', 'd']) &&
+        slot.keys().hasOnly(['b', 'h', 'w', 's', 'd']) &&
+        slot.b is int && slot.b >= 1 && slot.b < 100000 &&
+        slot.h is int && slot.h >= 0 && slot.h < 10000 &&
+        slot.d is number && slot.d >= 0 && slot.d <= 9999999999999 &&
+        isValidWal(slot.w) &&
+        slot.s is map && slot.s.size() <= 5000
+      );
+    }
+
+    function isValidSave(data, userId) {
+      return data is map &&
+        data.keys().hasAll(['userId', 't', 'slot', 'best', 'hints', 'card', 'got', 'wal', 'cfg', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 't', 'slot', 'best', 'hints', 'card', 'got', 'wal', 'cfg', 'createdAt', 'updatedAt']) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.userId == userId &&
+        data.t is number && data.t >= 0 && data.t <= 9999999999999 &&
+        data.slot is int && data.slot >= 0 && data.slot <= 2 &&
+        data.best is int && data.best >= 1 && data.best < 100000 &&
+        data.hints is int && data.hints >= 0 && data.hints < 10000 &&
+        data.card is list && data.card.size() == 3 &&
+        isValidCardSlot(data.card[0]) &&
+        isValidCardSlot(data.card[1]) &&
+        isValidCardSlot(data.card[2]) &&
+        data.got is map && data.got.size() <= 5000 &&
+        isValidWal(data.wal) &&
+        isValidCfg(data.cfg) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRankEntry(data, userId) {
+      return data is map &&
+        data.keys().hasAll(['userId', 'nick', 'best', 'stars', 'streak', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'nick', 'best', 'stars', 'streak', 'updatedAt']) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.userId == userId &&
+        data.nick is string &&
+        data.nick.size() >= 2 &&
+        data.nick.size() <= 18 &&
+        data.nick.matches('^[a-zA-Z0-9À-ÿ _\\-]+$') &&
+        data.best is int && data.best >= 1 && data.best < 100000 &&
+        data.stars is int && data.stars >= 0 && data.stars < 100000 &&
+        data.streak is int && data.streak >= 0 && data.streak <= 10000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRushEntry(data, userId) {
+      return data is map &&
+        data.keys().hasAll(['userId', 'nick', 'score', 'stages', 'bestCombo', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'nick', 'score', 'stages', 'bestCombo', 'updatedAt']) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.userId == userId &&
+        data.nick is string &&
+        data.nick.size() >= 2 &&
+        data.nick.size() <= 18 &&
+        data.nick.matches('^[a-zA-Z0-9À-ÿ _\\-]+$') &&
+        data.score is int && data.score >= 0 && data.score <= 9999999 &&
+        data.stages is int && data.stages >= 0 && data.stages <= 9999 &&
+        data.bestCombo is int && data.bestCombo >= 0 && data.bestCombo <= 999 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Per-user game save document: strict owner-only read and write
+    match /saves/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidSave(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidSave(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['t', 'slot', 'best', 'hints', 'card', 'got', 'wal', 'cfg', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Optional public leaderboard: strictly non-PII, bounded list, owner-only write/delete
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null && request.query.limit <= 30;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidRankEntry(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidRankEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nick', 'best', 'stars', 'streak', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Optional public Rush leaderboard: strictly non-PII, bounded list, owner-only write/delete
+    match /rush_leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null && request.query.limit <= 30;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidRushEntry(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidRushEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nick', 'score', 'stages', 'bestCombo', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}
