@@ -262,6 +262,39 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard{display:none}
 #home.novice #openduel{grid-column:1/-1;height:64px}
 #home.novice .hud{justify-content:flex-end}
+#home.novice #openfriends{display:none}
+/* Início fixo em 100% da tela: sem rolagem, botões compactos em grade */
+#home{height:100dvh;overflow:hidden}
+#home .wrap{height:100dvh;max-height:100dvh;width:min(100%,380px);margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;justify-content:space-between}
+#home .hud span{padding:7px 9px;font-size:.72rem}
+#home .hud button{height:40px;min-width:56px}
+#home .title{font-size:2.05rem;line-height:1.08}
+#home .logo i{width:17px;height:17px;border-width:4px}
+#home .logo s{width:84px;height:6px}
+#home .goal{padding:7px 9px;font-size:.62rem}
+#home #seg{margin-top:6px}
+#home #seg i{height:7px}
+#home #homedaily,#home #openach{padding:7px 5px}
+#home #resume,#home #play.big{font-size:1.12rem;padding:13px}
+#home #resume small{margin-top:3px}
+#home #play{padding:7px;font-size:.64rem}
+#home #homerush{padding:9px;font-size:.72rem}
+#home #homerush small{margin-top:2px;font-size:.58rem}
+#home .tiles{grid-template-columns:repeat(3,1fr);gap:8px}
+#home .tiles button{height:64px;font-size:.62rem;padding:6px 2px}
+#home .tiles em{font-size:1.3rem;margin-bottom:3px}
+#home #openfriends{grid-column:auto;height:64px;background:#0f766e;border-color:#5eead4 #042f2e #042f2e #5eead4}
+#home #openfriends em{display:block;margin:0 0 3px;font-size:1.3rem}
+#home.novice #openduel{grid-column:1/-1;height:60px}
+#home #authbtn{padding:8px;font-size:.64rem}
+#home #cloud{font-size:.58rem;min-height:.8em}
+#home #howto{padding:9px 12px;font-size:.66rem;line-height:1.55}
+@media (max-height:700px){
+  #home .title{font-size:1.65rem}
+  #home .tiles button,#home #openfriends{height:56px}
+  #home #resume,#home #play.big{padding:10px;font-size:1rem}
+  #home .wrap{gap:6px}
+}
 #clock.calm{border-color:#00b8e6}
 .sitem button.low,.scard button.low{opacity:.45;filter:grayscale(.85);background:#23234a;color:#9da2cc;border-color:#555890 #101028 #101028 #555890;box-shadow:none;font-size:.46rem}
 #path button.done.cur{background:#00913a;border-color:#ffe600 #00501f #00501f #ffe600;box-shadow:0 0 0 4px #ffe600,4px 4px 0 #000}
