@@ -712,16 +712,12 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 <section class="ccard">
 <div class="ctit">🔊 ÁUDIO</div>
 <div class="cfield" id="mv-box">
-<div class="crow"><div class="clabel"><b>Música</b><small>Trilha lofi de fundo</small></div><div class="cright"><span class="cpct" id="mv-val"></span><button id="mus" class="ctog"></button></div></div>
+<div class="crow"><div class="clabel"><b>Música</b><small>6 trilhas lofi em rodízio automático</small></div><div class="cright"><span class="cpct" id="mv-val"></span><button id="mus" class="ctog"></button></div></div>
 <input type="range" class="cslide" id="mv" min="0" max="100">
 </div>
 <div class="cfield" id="sv-box">
 <div class="crow"><div class="clabel"><b>Efeitos</b><small>Sons ao ligar e vencer</small></div><div class="cright"><span class="cpct" id="sv-val"></span><button id="sfx" class="ctog"></button></div></div>
 <input type="range" class="cslide" id="sv" min="0" max="100">
-</div>
-<div class="cfield">
-<div class="clabel"><b>Trilha musical</b></div>
-<div class="ctrack"><button id="trkp" aria-label="Trilha anterior">‹</button><button id="trk"><span id="trk-name"></span><span id="trk-num"></span></button><button id="trkn" aria-label="Próxima trilha">›</button></div>
 </div>
 </section>
 <section class="ccard">
@@ -991,8 +987,7 @@ const TRACKS=[
  {nome:'Praia calma',bpm:70,ch:[M7(-4),D7(-2),m7(-5),m7(0)],mel:[2,_,_,3,_,1,_,_,0,_,2,_,_,3,_,_]},
  {nome:'Estudo noturno',bpm:78,ch:[m7(2),D7(-5),M7(-2),m7(-3)],mel:[0,_,2,_,1,_,3,_,_,_,2,_,1,_,_,_]}
 ];
-let track=0,bus,noiseBuf;
-try{track=(+localStorage.getItem('lp-track')||0)%TRACKS.length}catch(e){}
+let track=Math.random()*TRACKS.length|0,bus,noiseBuf; // começa numa trilha aleatória a cada vez
 function noise(dur,vol,freq,type){
   const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();
   s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);
@@ -1010,6 +1005,7 @@ function play(){
     if(Math.random()<.6)noise(.008,.05,2500,'bandpass');
     if(m!==null)tone(NOTE(c[m]+12),half*2.5,.035,'triangle',.02,bus);
     beat++;
+    if(beat>=64){beat=0;track=(track+1)%TRACKS.length} // ~35s por trilha, passa para a próxima sozinha
   }
   setTimeout(play,half*1000*(beat%2?1.16:.84));
 }
@@ -1365,8 +1361,6 @@ function draw(){
   $('sv-box').classList.toggle('muted',!sfx);
   $('mv-val').textContent=`${cfg.mv}%`;
   $('sv-val').textContent=`${cfg.sv}%`;
-  $('trk-name').textContent=`♫ ${TRACKS[track].nome}`;
-  $('trk-num').textContent=`FAIXA ${track+1} DE ${TRACKS.length}`;
 
 
 
@@ -1529,9 +1523,6 @@ $('hint').onclick=()=>{
 };
 $('mus').onclick=()=>{music=!music;save('lp-mus',+music);draw()};
 $('sfx').onclick=()=>{sfx=!sfx;save('lp-sfx',+sfx);draw()};
-const setTrack=step=>{track=(track+step+TRACKS.length)%TRACKS.length;beat=0;music=true;save('lp-track',track);save('lp-mus',1);wake();draw()};
-$('trk').onclick=$('trkn').onclick=()=>setTrack(1);
-$('trkp').onclick=()=>setTrack(-1);
 addEventListener('resize',draw);
 let sparks=[],rings=[],wave=-1e4,got={},page=0,lastTick=0;
 try{got=JSON.parse(localStorage.getItem('lp-stars'))||{}}catch(e){}
