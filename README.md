@@ -13,7 +13,7 @@ Arraste de um ponto colorido até o ponto da mesma cor, desenhando um caminho pe
 - **Campanha** — mundos com temas próprios, fases chefe a cada 10 fases, estrelas, moedas e mapa de progresso.
 - **Fase do Dia** — um tabuleiro novo por dia, com sequência (streak) para manter.
 - **Corrida pelo Ranking** — 60 segundos para vencer o máximo de fases e subir no ranking online.
-- **Duelo justo** — dois jogadores no mesmo aparelho. Cada um recebe um tabuleiro **diferente**, com a mesma dificuldade, então ninguém copia a solução do outro. O tempo do primeiro fica lacrado, jogadas extras e desfazer somam penalidade, e quem começa alterna a cada revanche.
+- **Duelo justo** — dois jogadores no mesmo aparelho. Cada um recebe um tabuleiro **diferente**, com a mesma dificuldade, então ninguém copia a solução do outro. O tempo do primeiro fica lacrado, jogadas extras e desfazer somam penalidade, e quem começa alterna a cada revanche. Também dá para duelar **online, cada um no seu celular**: crie um desafio, mande o link/código e joguem quando quiserem, com placar e revanche na mesma sala.
 - **Loja e Memory Card** — itens de ajuda, cosméticos (paletas, blocos e trilhas) e slots de progresso com código de transferência.
 
 Também tem conquistas, música lofi sintetizada no navegador, efeitos sonoros, vibração e modo daltônico com símbolos.

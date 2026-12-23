@@ -335,6 +335,58 @@ const cloudApi = {
       .eq('user_id', uid);
     if (error) throw error;
   },
+  // Duelo online (salas por código; resultado lacrado no servidor)
+  async duelCreate(name: string, base: number) {
+    const { data, error } = await requireClient().rpc('duel_create', {
+      p_name: name,
+      p_base: base,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async duelJoin(code: string, name: string) {
+    const { data, error } = await requireClient().rpc('duel_join', {
+      p_code: code,
+      p_name: name,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async duelState(code: string, token: string) {
+    const { data, error } = await requireClient().rpc('duel_state', {
+      p_code: code,
+      p_token: token,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async duelSubmit(
+    code: string,
+    token: string,
+    time: number,
+    moves: number,
+    undos: number,
+    ideal: number,
+  ) {
+    const { data, error } = await requireClient().rpc('duel_submit', {
+      p_code: code,
+      p_token: token,
+      p_time: Math.round(time),
+      p_moves: moves,
+      p_undos: undos,
+      p_ideal: ideal,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async duelRematch(code: string, token: string) {
+    const { data, error } = await requireClient().rpc('duel_rematch', {
+      p_code: code,
+      p_token: token,
+    });
+    if (error) throw error;
+    return data;
+  },
 };
 
 declare global {
