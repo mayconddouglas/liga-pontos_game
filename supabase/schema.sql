@@ -718,3 +718,46 @@ end $$;
 drop trigger if exists trg_sanitize_save on public.game_saves;
 create trigger trg_sanitize_save before insert or update on public.game_saves
   for each row execute function public.sanitize_save();
+
+-- Revisão de segurança 24/12/2026 (antes da Etapa 2):
+-- 1) Supabase concede privilégios amplos por padrão; RLS protege linhas,
+--    mas TRUNCATE/REFERENCES/TRIGGER não devem ficar com anon/authenticated.
+revoke all on public.duel_rooms, public.profiles, public.friendships, public.coin_gifts from anon, authenticated;
+revoke truncate, references, trigger on public.game_saves, public.leaderboard, public.rush_leaderboard from anon, authenticated;
+revoke insert, update, delete on public.game_saves from anon;
+revoke insert, update, delete on public.leaderboard, public.rush_leaderboard from anon;
+-- 2) coin_claim atômico: resgate simultâneo não duplica presente.
+create or replace function public.coin_claim() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare total integer; quem jsonb;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  with resgatados as (
+    update public.coin_gifts set claimed = true
+     where receiver = auth.uid() and not claimed
+    returning sender, amount
+  )
+  select coalesce(sum(r.amount),0),
+         coalesce(jsonb_agg(jsonb_build_object('de', p.nick, 'amount', r.amount)),'[]'::jsonb)
+    into total, quem
+    from resgatados r left join public.profiles p on p.user_id = r.sender;
+  return jsonb_build_object('total', total, 'presentes', quem);
+end $$;
+grant execute on function public.coin_claim() to authenticated;
+-- 3) sanitize_save tolera wal.c não-numérico sem quebrar a sincronização.
+create or replace function public.sanitize_save()
+returns trigger language plpgsql as $$
+declare c numeric;
+begin
+  new.best := least(greatest(new.best,1),101);
+  new.hints := least(greatest(new.hints,0),999);
+  if coalesce(new.wal->>'c','') ~ '^-?[0-9]+(\.[0-9]+)?$' then
+    c := (new.wal->>'c')::numeric;
+    if c < 0 or c > 100000 then
+      new.wal := jsonb_set(new.wal,'{c}',to_jsonb(least(greatest(c,0),100000)));
+    end if;
+  else
+    new.wal := jsonb_set(coalesce(new.wal,'{}'::jsonb),'{c}','0'::jsonb);
+  end if;
+  return new;
+end $$;
