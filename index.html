@@ -2545,7 +2545,7 @@ async function openFriends(){
     const btns=[];
     (reqs||[]).forEach(n=>btns.push([`💌 @${n} quer ser seu amigo|toque para responder`,()=>friendAnswer(n),'d-med']));
     if((friends||[]).length)btns.push(['SEUS AMIGOS',null,'d-head']);
-    (friends||[]).forEach(f=>btns.push([`@${f.nick}|fase ${f.fase} · ★${f.estrelas} · 🔥${f.sequencia} dias`,()=>friendProfile(f),'d-easy']));
+    (friends||[]).forEach(f=>btns.push([`${f.online?'🟢':'⚪'} @${f.nick}|${f.online?'online agora':vistoTxt(f.visto)} · fase ${f.fase} · ★${f.estrelas}`,()=>friendProfile(f),'d-easy']));
     btns.push(['➕ Adicionar amigo|busque pelo @nick da pessoa',friendAdd,'d-med']);
     btns.push(['Meu nick: @'+myNick+'|trocar exige 50.000 pts na Corrida',nickCreate,'d-sub']);
     btns.push(['Voltar',()=>show('home'),'d-sub']);
@@ -2581,9 +2581,18 @@ function friendAnswer(n){
     ['Depois',openFriends,'d-sub']
   ],{ic:'💌',duel:true});
 }
+const vistoTxt=v=>{
+  if(!v)return 'ainda não entrou logado';
+  const min=Math.max(1,Math.round((Date.now()-new Date(v))/60000));
+  if(min<60)return `visto há ${min} min`;
+  const hh=Math.round(min/60);
+  if(hh<24)return `visto há ${hh}h`;
+  const dd=Math.round(hh/24);
+  return `visto há ${dd} dia${dd>1?'s':''}`;
+};
 function friendProfile(f){
   const semProgresso=!f.estrelas&&!f.conquistas&&f.fase<=1;
-  panel('@'+f.nick,semProgresso?`@${f.nick} ainda não tem progresso sincronizado na nuvem. Quando ele(a) jogar logado com Google, fase, estrelas e conquistas aparecem aqui.`:`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`,[
+  panel((f.online?'🟢 ':'')+'@'+f.nick,(f.online?'Online agora! ':vistoTxt(f.visto)+'. ')+(semProgresso?`@${f.nick} ainda não tem progresso sincronizado na nuvem. Quando ele(a) jogar logado com Google, fase, estrelas e conquistas aparecem aqui.`:`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`),[
     ['⚔️ Desafiar para duelo|cai como aviso no sino dele(a)',()=>challengeFriend(f),'d-easy'],
     ['🎁 Enviar moedas|presente da sua carteira (máx. 100/dia)',()=>coinGift(f),'d-med'],
     ['Voltar',openFriends,'d-sub']
@@ -2677,6 +2686,9 @@ async function openNotifs(){
 }
 $('bell').onclick=openNotifs;
 setInterval(refreshBell,30000);
+const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.presencePing)window.lpCloud.presencePing().catch(()=>{})};
+setInterval(presencePing,60000);
+setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
 $('aboutlink').onclick=()=>panel('Liga Pontos','Versão 1.0 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
   ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],

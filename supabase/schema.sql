@@ -375,7 +375,9 @@ language sql security definer set search_path = public as $$
       'estrelas', coalesce((select sum(v::int) from jsonb_each_text(gs.got) as e(k, v)), lb.stars, 0),
       'conquistas', coalesce(case when jsonb_typeof(gs.cfg->'ach') = 'array' then jsonb_array_length(gs.cfg->'ach') end, 0),
       'sequencia', coalesce(nullif((gs.cfg->>'str')::int, 0), lb.streak, 0),
-      'corrida', coalesce(rl.score, 0)
+      'corrida', coalesce(rl.score, 0),
+      'online', coalesce(p.last_seen > now() - interval '2 minutes', false),
+      'visto', p.last_seen
     ) as x
     from public.friendships f
     join public.profiles p on p.user_id = case when f.requester = auth.uid() then f.addressee else f.requester end
@@ -580,3 +582,13 @@ $$;
 grant execute on function public.friend_respond(text, boolean) to authenticated;
 grant execute on function public.notifications_seen() to authenticated;
 grant execute on function public.notifications() to authenticated;
+
+-- Presença: online agora / última vez visto (só amigos veem)
+alter table public.profiles add column if not exists last_seen timestamptz;
+
+create or replace function public.presence_ping() returns jsonb
+language sql security definer set search_path = public as $$
+  update public.profiles set last_seen = now() where user_id = auth.uid()
+  returning jsonb_build_object('ok', true)
+$$;
+grant execute on function public.presence_ping() to authenticated;
