@@ -1764,7 +1764,17 @@ function burst(i){
 }
 const show=id=>['home','map','end','cfg','panel','pause','card','shop-scr','ach-scr','rush-end'].forEach(s=>$(s).hidden=s!==id);
 function endRush(){rushMode=false;rushActive=false;document.body.classList.remove('rush')}
-function go(l){endDuel();endRush();dailyMode=false;level=l;load();show();intro()}
+function go(l){
+  // login depois da primeira fase: campanha além da fase 1 exige conta
+  if(l>1&&!(window.lpCloud&&window.lpCloud.currentUser)){
+    panel('🎉 Você passou da primeira fase!','Entre com Google para salvar seu progresso, moedas e conquistas na conta — e liberar a campanha inteira, rankings, amigos e duelos.',[
+      ['Entrar com Google|leva 10 segundos',()=>{if(window.lpCloud)window.lpCloud.signIn()},'d-easy'],
+      ['Voltar',()=>show('home'),'d-sub']
+    ],{ic:'🔐',duel:true});
+    return;
+  }
+  endDuel();endRush();dailyMode=false;level=l;load();show();intro()
+}
 function goDaily(){endDuel();endRush();dailyMode=true;dailyKey=dateKey(0);level=dailyWorldLvl(dailyKey);load();show();intro()}
 async function startRush(){
   const user=window.lpCloud&&window.lpCloud.currentUser;
