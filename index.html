@@ -1389,7 +1389,7 @@ function draw(){
   const T=wTheme(level);
   $('lv').innerHTML=duel?duel.online?`⚔️ ${od?od.host+' × '+(od.guest||'…'):'Duelo online'}<small>Rodada ${od?od.round:1} · código ${od?od.code:''}</small>`:`Duelo<small>Jogador ${duel.turn+1}</small>`:rushMode?`Corrida · F${rushStage}<small>${rushScore} pts${rushCombo>1?` · ×${rushCombo}`:''}</small>`:dailyMode?`Diária<small>📅 ${dayLabel(dailyKey)} · ${T.name}</small>`:`Fase ${level}<small>${T.icon} ${T.name}${boss()?' · CHEFE':''}</small>`;
   applyWorldTheme(level);
-  $('st').innerHTML=rushMode?`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>${rushCleared} feitas</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`:`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`;
+  $('st').innerHTML=rushMode?`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>${rushCleared} feitas</span><span>⚡ Baú em ${5-(rushCleared%5)} fase${5-(rushCleared%5)===1?'':'s'}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`:`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`;
   const goOn=!!(card[slot]||hasProgress()),left_=(10-best%10)%10;
   const novice=!hasProgress()&&!Object.keys(got).length;
   $('home').classList.toggle('novice',novice);
