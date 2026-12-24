@@ -2763,6 +2763,8 @@ async function odFinish(ms){
 function odResult(st){
   if(st&&st.both_done){
     odStop();
+    // continua ouvindo pedido de revanche do rival
+    odPoll=setInterval(async()=>{try{const s2=await window.lpCloud.duelState(od.code,od.token);odSync(s2)}catch(e){}},2000);
     const adj=(t,m,u,i)=>t>=3600000?Infinity:t+Math.max(0,m-i)*2000+u*1000;
     const aH=adj(st.host_time,st.host_moves,st.host_undos,st.host_ideal);
     const aG=adj(st.guest_time,st.guest_moves,st.guest_undos,st.guest_ideal);
