@@ -941,7 +941,7 @@ const dailyWorldLvl=dk=>1+(dailyHash(dk)%3)*20;
 let dailyMode=false,dailyKey='';
 // Corrida pelo Ranking: estado e recordes locais
 const RUSH_INIT_MS=60000,RUSH_MAX_MS=90000;
-let rushMode=false,rushActive=false,rushStage=1,rushCleared=0,rushScore=0,rushCombo=0,rushMaxCombo=0,rushCoins=0,rushSeed=0;
+let rushMode=false,rushActive=false,rushStage=1,rushCleared=0,rushScore=0,rushCombo=0,rushMaxCombo=0,rushCoins=0,rushSeed=0,rushInv={h:0,t:0,f:0};
 let rushBestSc=0,rushBestSt=0,rushBestCb=0,rushLocal=[],rushSavedRun=false,rushIsRec=false;
 try{
   rushBestSc=Math.max(0,+localStorage.getItem('lp-rush-best-sc')||0);
@@ -1415,8 +1415,8 @@ function draw(){
   $('hd-sub').textContent=dDone?`✓ Feita hoje · 🔥 ${stNow}d`:(stNow?`🔥 ${stNow}d · +${dBonus}●`:`Nova! +${dBonus}●`);
   $('ha-sub').textContent=`${cfg.ach.length}/${ACHS.length} liberadas`;
   document.body.classList.toggle('calm',!cfg.anim);
-  label('undo','↶','Desfazer');label('reset','↻','Reiniciar');label('hint','💡','Dica',hints,60);
-  label('addt','⏱','+30s',wal.t,40);label('frz','❄','Congelar',wal.f,50);$('shop').textContent=`●${wal.c} +`;
+  label('undo','↶','Desfazer');label('reset','↻','Reiniciar');label('hint','💡','Dica',rushMode?rushInv.h:hints,60);
+  label('addt','⏱','+30s',rushMode?rushInv.t:wal.t,40);label('frz','❄','Congelar',rushMode?rushInv.f:wal.f,50);$('shop').textContent=`●${wal.c} +`;
   if(noClock()){label('addt','☮','Sem tempo');label('frz','☮','Sem tempo')}
   const tog=(id,on)=>{const el=$(id);el.textContent=on?'SIM':'NÃO';el.className=`ctog ${on?'on':'off'}`};
   tog('mus',music);tog('sfx',sfx);
@@ -1498,9 +1498,9 @@ function collectChest(){
   if(rushChest<0||!paths.some(p=>p.includes(rushChest)))return;
   rushChest=-1;
   const roll=Math.random();let prize;
-  if(roll<.4){hints+=2;save('lp-hints',hints);prize='💡 +2 dicas liberadas!'}
-  else if(roll<.7){wal.f++;saveWal();prize='❄ +1 Congelar liberado!'}
-  else{wal.t++;saveWal();prize='⏱ +1 item de +30s liberado!'}
+  if(roll<.4){rushInv.h++;prize='💡 +1 dica liberada!'}
+  else if(roll<.7){rushInv.f++;prize='❄ +1 Congelar liberado!'}
+  else{rushInv.t++;prize='⏱ +1 item de +30s liberado!'}
   [0,7,12,19].forEach((nt,idx)=>fx(NOTE(nt+12),.22,idx*.07));
   buzz([30,40,30]);
   let toast=$('chest-toast');
@@ -1578,7 +1578,7 @@ $('reset').onclick=()=>{if(rushMode){rushCombo=0;load(true);$('msg').textContent
 
 
 $('hint').onclick=()=>{
-  if(won||rushMode)return;
+  if(won)return;
   const right=j=>{const p=paths[j].join();return p===sol[j].join()||p===[...sol[j]].reverse().join()};
   const hitsDone=j=>{const s=new Set(sol[j]);return paths.some((p,k)=>k!==j&&done(k)&&p.some(c=>s.has(c)))};
   // prioriza uma cor ainda não ligada que não quebre nenhuma linha já feita
@@ -1589,8 +1589,9 @@ $('hint').onclick=()=>{
   if(i<0)i=sol.findIndex((_,j)=>!done(j));
   if(i<0)i=sol.findIndex((_,j)=>!right(j));
   if(i<0)return;
-  if(hints<1){if(rushMode){$('msg').textContent='Sem dicas. Pegue um baú 🧰 no tabuleiro para liberar!';return}if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
-  hist.push(paths.map(p=>[...p]));hints--;used=true;started=true;save('lp-hints',hints);auto();
+  if(rushMode){if(rushInv.h<1){$('msg').textContent='Sem dicas. Pegue um baú 🧰 no tabuleiro para liberar!';return}rushInv.h--}
+  else if(hints<1){if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
+  hist.push(paths.map(p=>[...p]));if(!rushMode){hints--;save('lp-hints',hints)}used=true;started=true;auto();
   // remove apenas linhas que realmente cruzam o caminho da dica
   const usedCells=new Set(sol[i]);
   let gone=0;
@@ -1629,7 +1630,7 @@ function go(l){endDuel();endRush();dailyMode=false;level=l;load();show();intro()
 function goDaily(){endDuel();endRush();dailyMode=true;dailyKey=dateKey(0);level=dailyWorldLvl(dailyKey);load();show();intro()}
 function startRush(){
   endDuel();dailyMode=false;rushMode=true;rushActive=true;
-  rushStage=1;rushCleared=0;rushScore=0;rushCombo=0;rushMaxCombo=0;rushCoins=0;rushSavedRun=false;rushIsRec=false;
+  rushStage=1;rushCleared=0;rushScore=0;rushCombo=0;rushMaxCombo=0;rushCoins=0;rushSavedRun=false;rushIsRec=false;rushInv={h:0,t:0,f:0};
   rushSeed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
   level=1;
   document.body.classList.add('rush');
@@ -2939,7 +2940,11 @@ function pay(price){
 function boost(item,use){
   if(won)return;
   if(noClock()){$('msg').textContent='Nesta fase não tem relógio. Sem pressa!';return}
-  if(!wal[item]){if(rushMode){$('msg').textContent='Sem esse item. Pegue um baú 🧰 no tabuleiro para liberar!';return}if(!pay(item==='t'?40:50))return;wal[item]++}
+  if(rushMode){
+    if(!rushInv[item]){$('msg').textContent='Sem esse item. Pegue um baú 🧰 no tabuleiro para liberar!';return}
+    rushInv[item]--;use();started=true;draw();return;
+  }
+  if(!wal[item]){if(!pay(item==='t'?40:50))return;wal[item]++}
   wal[item]--;use();started=true;saveWal();auto();draw();
 }
 $('addt').onclick=()=>boost('t',()=>{left+=30000;paint()});
