@@ -2666,7 +2666,6 @@ function odLobby(){
         try{if(navigator.share)await navigator.share({title:'Liga Pontos',text:txt,url:link});
         else{await navigator.clipboard.writeText(txt);alert('Link copiado! Cola no WhatsApp.')}}catch(e){}
       }],
-      ['👁 Ver rival ao vivo|acompanhe o tabuleiro dele(a)',odSpectate],
       ['Sair',odQuit,'d-sub']
     ],{ic:'⚔️',duel:true,score:[`${od.host}: ${od.hs}`,`${od.guest||'???'}: ${od.gs}`]});
   };
@@ -2731,7 +2730,7 @@ function odPlay(){
   if(!sb){sb=document.createElement('button');sb.id='spectate-btn';sb.textContent='👁 Ver rival';
     sb.style.cssText='position:fixed;right:12px;bottom:104px;z-index:55;background:#123a6b;color:#cfe8ff;border:2px solid #7fe8ff;border-radius:999px;padding:9px 14px;font-weight:800';
     sb.onclick=odSpectate;document.body.append(sb)}
-  sb.hidden=false;
+  sb.hidden=true;
 }
 async function odFinish(ms){
   const d=duel;d.live=false;won=true;
@@ -2762,7 +2761,6 @@ function odResult(st){
   }
   clearInterval(odProgTimer);const sb=$('spectate-btn');if(sb)sb.hidden=true;
   panel('Tempo lacrado! 🔒',`Você terminou, ${od.name}. Agora é esperar ${odOpp()} terminar a vez ${od.oppDone?'':''}— o resultado aparece aqui sozinho.`,[
-    ['👁 Ver rival ao vivo|acompanhe o tabuleiro dele(a)',odSpectate,'d-easy'],
     ['Sair (o resultado fica na sala)',odQuit,'d-sub']
   ],{ic:'⏳',duel:true,score:[`${od.host}: ${od.hs}`,`${od.guest||'???'}: ${od.gs}`]});
   odStop();
