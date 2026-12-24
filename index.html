@@ -1539,6 +1539,7 @@ function draw(){
 
 }
 function check(){
+  if(hintColor>=0&&done(hintColor)){hintColor=-1;hintCell=-1;hintCells=[]}
   const n=sol.filter((_,i)=>done(i)).length;
   if(n>linked){
     burst(drag);
