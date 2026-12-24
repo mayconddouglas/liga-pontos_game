@@ -1203,7 +1203,7 @@ function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
-    $('msg').textContent=duel?`Jogador ${duel.turn+1}: seu tabuleiro é exclusivo — mesma dificuldade, desenho diferente.`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':arrows.size?'➡️ Seta amarela é mão única: só atravessa no sentido dela!':'Ligue as cores e preencha tudo.'));
+    $('msg').textContent=duel?`Jogador ${duel.turn+1}: mesmo tabuleiro do rival, ao mesmo tempo. Sem espiar!`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':arrows.size?'➡️ Seta amarela é mão única: só atravessa no sentido dela!':'Ligue as cores e preencha tudo.'));
   }
   rushChest=-1;
   if(rushMode&&Math.random()<.45){
@@ -2676,7 +2676,7 @@ const odOpp=()=>od.role?od.host:(od.guest||'aguardando…');
 function odLobby(){
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
-    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Cada um joga o seu tabuleiro (mesma dificuldade, desenho diferente) e o tempo fica lacrado até os dois terminarem.`,[
+    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Os dois jogam o MESMO tabuleiro, ao mesmo tempo, e o tempo fica lacrado até os dois terminarem.`,[
       ['▶ Jogar minha vez|seu tabuleiro exclusivo te espera',odPlay,'d-easy'],
       ['📤 Compartilhar desafio|manda o link para a outra pessoa',async()=>{
         const txt=`⚔️ Te desafio no Liga Pontos! Entra aí: ${link} (código ${od.code})`;
@@ -2740,7 +2740,7 @@ function odPlay(){
   duel={online:true,base:od.base,lvl:od.lvl,turn:od.role,seeds:[],undos:0,live:true};
   duel.seeds[od.role]=od.seed;
   document.body.classList.add('duel');level=od.lvl;load();show();
-  $('msg').textContent=`⚔️ ${od.name} × ${odOpp()} — seu tabuleiro é exclusivo. Boa sorte!`;
+  $('msg').textContent=`⚔️ ${od.name} × ${odOpp()} — mesmo tabuleiro do rival. Boa sorte!`;
   odLastProg='';odSendProg();
   clearInterval(odProgTimer);odProgTimer=setInterval(odSendProg,700);
   let sb=$('spectate-btn');
