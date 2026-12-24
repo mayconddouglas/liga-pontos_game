@@ -48,5 +48,5 @@ Deploy na [Vercel](https://vercel.com), com as variáveis `VITE_SUPABASE_URL` e 
 
 ---
 
-**Liga Pontos v1.0 (beta)** — um jogo da **Brazeo.AI**, desenvolvido por Maycon Douglas.
+**Liga Pontos v1.0.1 (beta)** — um jogo da **Brazeo.AI**, desenvolvido por Maycon Douglas.
 © 2026 Brazeo.AI. Todos os direitos reservados.

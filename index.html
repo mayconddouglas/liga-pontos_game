@@ -637,7 +637,7 @@ main nav button{height:62px}
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
-<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.0 (beta) · atualiz. 24/12</button>
+<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.0.1 (beta) · 🆕 novidades</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
 <div class="scr" id="ach-scr" hidden>
@@ -2839,10 +2839,24 @@ const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lp
 setInterval(presencePing,60000);
 setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
-$('aboutlink').onclick=()=>panel('Liga Pontos','Versão 1.0 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
-  ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
+const CHANGELOG=[
+  ['🆕 Versão 1.0.1 (beta) — o que tem de novo',null,'d-head'],
+  ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null],
+  ['👁 Ver rival ao vivo|acompanhe o tabuleiro do outro durante o duelo',null],
+  ['🔔 Painel de notificações|pedidos de amizade, desafios e presentes no sino',null],
+  ['🤝 Ranking da campanha entre amigos|e Corrida com ranking geral de todos',null],
+  ['🟢 Amigo online|veja quem está jogando agora ou quando foi visto',null],
+  ['⭐ Estrela dourada na campanha|chance de bônus de moedas ao vencer a fase',null],
+  ['🎲 16 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null],
+  ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null],
+  ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null],
+  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.0.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
+    ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
+    ['Voltar',()=>show('home'),'d-sub']
+  ],{ic:'ℹ️',duel:true}),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']
-],{ic:'ℹ️',duel:true});
+];
+$('aboutlink').onclick=()=>panel('Novidades 🆕','Você está jogando a versão 1.0.1 (beta) do Liga Pontos.',CHANGELOG,{ic:'🆕',duel:true});
 
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;
