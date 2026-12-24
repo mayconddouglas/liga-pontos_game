@@ -1110,6 +1110,7 @@ function generate(){
   N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):Math.min(12,4+Math.floor((level-1)/4));
   // depois do maior tabuleiro, menos cores = caminhos mais longos
   const k=rushMode?N:dailyMode?N:(N<10?N:10-level%3);
+  let bestCand=null,bestScore=-1;
   for(let t=0;t<300;t++){
     let p=[];
     for(let y=0;y<N;y++)for(let x=0;x<N;x++)p.push(y*N+(y%2?N-1-x:x));
@@ -1124,9 +1125,21 @@ function generate(){
     for(let r=N*N-3*k-R;r>0;r--)len[rnd()*k|0]++;
     for(let r=0;r<R;r++)len.splice(rnd()*(len.length+1)|0,0,1);
     let s=0;const parts=len.map(l=>p.slice(s,s+=l));
-    sol=parts.filter(q=>q.length>1);rocks=new Set(parts.filter(q=>q.length===1).map(q=>q[0]));
-    if(sol.every(q=>!near(q[0],q[q.length-1])))break;
+    const candSol=parts.filter(q=>q.length>1),candRocks=new Set(parts.filter(q=>q.length===1).map(q=>q[0]));
+    if(!candSol.every(q=>!near(q[0],q[q.length-1])))continue;
+    // Etapa 2 da 1.5: gerador com nota de qualidade. Pontua distância entre
+    // pontas, curvas do caminho e equilíbrio dos tamanhos; fica o melhor.
+    let score=0;const lens=candSol.map(q=>q.length),avg=lens.reduce((a,n)=>a+n,0)/lens.length;
+    candSol.forEach(q=>{
+      const a=q[0],b=q[q.length-1];
+      score+=(Math.abs(a%N-b%N)+Math.abs((a/N|0)-(b/N|0)))*3;
+      for(let i=2;i<q.length;i++)if(q[i]-q[i-1]!==q[i-1]-q[i-2])score+=.6;
+      score-=Math.abs(q.length-avg)*1.2;
+    });
+    if(score>bestScore){bestScore=score;bestCand={sol:candSol,rocks:candRocks}}
+    if(t>=23&&bestCand)break;
   }
+  if(bestCand){sol=bestCand.sol;rocks=bestCand.rocks}
   // paredes: só entre casas que a solução não atravessa
   const way=new Set();sol.forEach(q=>q.slice(1).forEach((c,i)=>way.add(key(q[i],c))));
   const free=[];
