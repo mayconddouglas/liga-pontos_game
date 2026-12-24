@@ -592,3 +592,41 @@ language sql security definer set search_path = public as $$
   returning jsonb_build_object('ok', true)
 $$;
 grant execute on function public.presence_ping() to authenticated;
+
+-- Ranking da campanha: só amigos que se seguem (+ você)
+create or replace function public.campaign_friends_rank() returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by (x->>'fase')::int desc, (x->>'estrelas')::int desc), '[]'::jsonb)
+  from (
+    select jsonb_build_object(
+      'user_id', p.user_id, 'nick', p.nick,
+      'fase', coalesce(gs.best, 1),
+      'estrelas', coalesce((select sum(v::int) from jsonb_each_text(coalesce(gs.got, '{}'::jsonb)) as e(k, v)), 0),
+      'sequencia', coalesce((gs.cfg->>'str')::int, 0),
+      'online', coalesce(p.last_seen > now() - interval '2 minutes', false)
+    ) as x
+    from public.profiles p
+    left join public.game_saves gs on gs.user_id = p.user_id
+    where p.user_id = auth.uid()
+       or exists (select 1 from public.friendships f where f.status = 'accepted'
+                  and ((f.requester = auth.uid() and f.addressee = p.user_id)
+                    or (f.requester = p.user_id and f.addressee = auth.uid())))
+  ) s
+$$;
+grant execute on function public.campaign_friends_rank() to authenticated;
+
+-- Ranking da Corrida: todos os perfis cadastrados que já jogaram
+create or replace function public.rush_rank_all() returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by (x->>'score')::int desc), '[]'::jsonb)
+  from (
+    select jsonb_build_object(
+      'user_id', rl.user_id, 'nick', p.nick, 'score', rl.score,
+      'stages', rl.stages, 'best_combo', rl.best_combo
+    ) as x
+    from public.rush_leaderboard rl
+    join public.profiles p on p.user_id = rl.user_id
+    order by rl.score desc limit 20
+  ) s
+$$;
+grant execute on function public.rush_rank_all() to anon, authenticated;

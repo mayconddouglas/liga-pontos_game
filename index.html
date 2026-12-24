@@ -1688,7 +1688,7 @@ function renderRankOpt(){
     }
     if(!user){
       b.textContent='🌍 CORRIDA GLOBAL (TOP 20)';
-      sm.textContent='Você pode ver o Top 20 online abaixo. Entre com Google no início para publicar seu recorde da Corrida com um apelido.';
+      sm.textContent='Ranking geral: todos os perfis cadastrados que já jogaram a Corrida. Para entrar nele, faça login com Google e crie seu Nick ID em Amigos.';
       const act=document.createElement('div');act.className='ractions';
       const ref=document.createElement('button');ref.id='r-ref';ref.textContent='↻ Atualizar';ref.onclick=loadRank;
       act.append(ref);box.append(b,sm,act);
@@ -1697,12 +1697,12 @@ function renderRankOpt(){
     b.textContent='⚡ SEU RECORDE NA CORRIDA';
     sm.textContent=`Publica seu melhor resultado: ${rushBestSc} pts · ${rushBestSt} fase${rushBestSt===1?'':'s'} · ×${Math.max(1,rushBestCb)}`;
     const form=document.createElement('div');form.className='rform';
-    const inp=document.createElement('input');inp.id='r-nick';inp.maxLength=18;inp.placeholder='Seu apelido (2-18)';inp.value=rNick;
+    const inp=document.createElement('input');inp.id='r-nick';inp.maxLength=18;inp.placeholder='Crie seu Nick ID em Amigos';inp.value=myNick?'@'+myNick:'';inp.disabled=true;
     inp.oninput=e=>{rNick=e.target.value;try{localStorage.setItem('lp-nick',rNick)}catch(err){}};
     const pub=document.createElement('button');pub.id='r-pub';pub.textContent='PUBLICAR';
     pub.onclick=async()=>{
-      const clean=String(rNick||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
-      if(clean.length<2){setRMsg('Digite um apelido com pelo menos 2 letras.',true);return}
+      const clean=String(myNick||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
+      if(clean.length<2){setRMsg('Crie seu Nick ID em Amigos para entrar no ranking.',true);return}
       if(rushBestSc<=0){setRMsg('Jogue uma Corrida primeiro para registrar pontuação!',true);return}
       rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
       pub.disabled=true;pub.textContent='...';
@@ -1733,22 +1733,22 @@ function renderRankOpt(){
   }
   const st=Object.values(got).reduce((a,n)=>a+n,0);
   if(!user){
-    const b=document.createElement('b');b.textContent='🌍 RANKING OPCIONAL';
-    const sm=document.createElement('small');sm.textContent='Você pode ver o Top 20 abaixo. Entre com Google no início se quiser publicar sua pontuação com um apelido (sem expor seu e-mail).';
+    const b=document.createElement('b');b.textContent='🤝 RANKING DA CAMPANHA (AMIGOS)';
+    const sm=document.createElement('small');sm.textContent='Na campanha você disputa só com amigos que se seguem. Entre com Google, crie seu Nick ID em Amigos e adicione seus amigos para ver o ranking.';
     const act=document.createElement('div');act.className='ractions';
     const ref=document.createElement('button');ref.id='r-ref';ref.textContent='↻ Atualizar';ref.onclick=loadRank;
     act.append(ref);box.append(b,sm,act);
     return;
   }
-  const b=document.createElement('b');b.textContent='🎮 SEU PERFIL NO RANKING';
-  const sm=document.createElement('small');sm.textContent=`Publica apenas seu apelido e placar: Fase ${best} · ★${st} · 🔥${Math.max(liveStreak(),cfg.bstr)}d`;
+  const b=document.createElement('b');b.textContent='🤝 CAMPANHA: VOCÊ E SEUS AMIGOS';
+  const sm=document.createElement('small');sm.textContent=myNick?`Disputa entre amigos que se seguem. Você: Fase ${best} · ★${st} · 🔥${Math.max(liveStreak(),cfg.bstr)}d`:'Para entrar no ranking, crie seu Nick ID em Amigos (login com Google).';
   const form=document.createElement('div');form.className='rform';
-  const inp=document.createElement('input');inp.id='r-nick';inp.maxLength=18;inp.placeholder='Seu apelido (2-18)';inp.value=rNick;
+  const inp=document.createElement('input');inp.id='r-nick';inp.maxLength=18;inp.placeholder='Crie seu Nick ID em Amigos';inp.value=myNick?'@'+myNick:'';inp.disabled=true;
   inp.oninput=e=>{rNick=e.target.value;try{localStorage.setItem('lp-nick',rNick)}catch(err){}};
   const pub=document.createElement('button');pub.id='r-pub';pub.textContent='PUBLICAR';
   pub.onclick=async()=>{
-    const clean=String(rNick||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
-    if(clean.length<2){setRMsg('Digite um apelido com pelo menos 2 letras.',true);return}
+    const clean=String(myNick||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
+    if(clean.length<2){setRMsg('Crie seu Nick ID em Amigos para entrar no ranking.',true);return}
     rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
     pub.disabled=true;pub.textContent='...';
     try{
@@ -1814,7 +1814,7 @@ function renderRankList(){
     list.append(em);return;
   }
   if(!rRows.length){
-    const em=document.createElement('div');em.className='rempty';em.textContent='Ninguém entrou no ranking ainda. Seja o primeiro!';
+    const em=document.createElement('div');em.className='rempty';em.textContent=window.lpCloud&&window.lpCloud.currentUser?'Nenhum amigo no ranking ainda. Adicione amigos em Amigos para disputar a campanha!':'Entre com Google e crie seu Nick ID para ver o ranking entre amigos.';
     list.append(em);return;
   }
   const me=window.lpCloud&&window.lpCloud.currentUser?window.lpCloud.currentUser.uid:null;
@@ -1825,7 +1825,7 @@ function renderRankList(){
     const pos=document.createElement('div');pos.className='rpos';
     pos.textContent=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
     const infoEl=document.createElement('div');infoEl.className='rinfo';
-    const nm=document.createElement('b');nm.textContent=row.nick+(isMe?' (VOCÊ)':'');
+    const nm=document.createElement('b');nm.textContent=(row.online?'🟢 ':'')+row.nick+(isMe?' (VOCÊ)':'');
     const sub=document.createElement('small');sub.textContent=`★ ${row.stars} · 🔥 ${row.streak}d`;
     infoEl.append(nm,sub);
     const pts=document.createElement('div');pts.className='rpts';
@@ -1869,8 +1869,8 @@ async function loadRank(){
     }
     return;
   }
-  if(!window.lpCloud||!window.lpCloud.fetchRank){
-    rRows=[];setRMsg('Sem conexão com o ranking agora.',true);renderRankOpt();renderRankList();return;
+  if(!window.lpCloud||!window.lpCloud.fetchRank||!window.lpCloud.currentUser){
+    rRows=[];renderRankOpt();renderRankList();return;
   }
   rRows=null;renderRankList();
   try{

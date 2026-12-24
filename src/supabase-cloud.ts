@@ -244,22 +244,16 @@ const cloudApi = {
     if (error) throw error;
     return clean;
   },
-  async fetchRank(maxRows = 20) {
-    const client = requireClient();
-    const lim = Math.min(30, Math.max(1, Math.floor(maxRows)));
-    const { data, error } = await client
-      .from('leaderboard')
-      .select('user_id,nick,best,stars,streak')
-      .order('best', { ascending: false })
-      .order('stars', { ascending: false })
-      .limit(lim);
+  async fetchRank() {
+    const { data, error } = await requireClient().rpc('campaign_friends_rank');
     if (error) throw error;
-    return (data || []).map((row) => ({
+    return (data || []).map((row: any) => ({
       userId: String(row.user_id),
-      nick: String(row.nick || 'Jogador'),
-      best: clampInt(row.best, 1, 99999, 1),
-      stars: clampInt(row.stars, 0, 99999, 0),
-      streak: clampInt(row.streak, 0, 10000, 0),
+      nick: '@' + String(row.nick || 'jogador'),
+      best: clampInt(row.fase, 1, 99999, 1),
+      stars: clampInt(row.estrelas, 0, 99999, 0),
+      streak: clampInt(row.sequencia, 0, 10000, 0),
+      online: !!row.online,
     }));
   },
   async publishRank(
@@ -285,18 +279,12 @@ const cloudApi = {
     const { error } = await client.from('leaderboard').delete().eq('user_id', uid);
     if (error) throw error;
   },
-  async fetchRushRank(maxRows = 20) {
-    const client = requireClient();
-    const lim = Math.min(30, Math.max(1, Math.floor(maxRows)));
-    const { data, error } = await client
-      .from('rush_leaderboard')
-      .select('user_id,nick,score,stages,best_combo')
-      .order('score', { ascending: false })
-      .limit(lim);
+  async fetchRushRank() {
+    const { data, error } = await requireClient().rpc('rush_rank_all');
     if (error) throw error;
-    return (data || []).map((row) => ({
+    return (data || []).map((row: any) => ({
       userId: String(row.user_id),
-      nick: String(row.nick || 'Jogador'),
+      nick: '@' + String(row.nick || 'jogador'),
       score: clampInt(row.score, 0, 9999999, 0),
       stages: clampInt(row.stages, 0, 9999, 0),
       bestCombo: clampInt(row.best_combo, 0, 999, 0),
