@@ -788,3 +788,18 @@ begin new.guest_seed := new.host_seed; return new; end $$;
 drop trigger if exists duel_same_board_trg on public.duel_rooms;
 create trigger duel_same_board_trg before insert or update of host_seed, guest_seed on public.duel_rooms
 for each row execute function public.duel_same_board();
+
+-- Variedade total de tabuleiros no duelo
+
+create or replace function public.duel_variety() returns trigger language plpgsql as $$
+begin
+  -- variedade total: sorteia a fase dentro da faixa inteira da dificuldade
+  if new.base=1 then new.lvl := 1 + floor(random()*20)::int;
+  elsif new.base=9 then new.lvl := 21 + floor(random()*40)::int;
+  else new.lvl := 61 + floor(random()*40)::int;
+  end if;
+  return new;
+end $$;
+drop trigger if exists duel_variety_trg on public.duel_rooms;
+create trigger duel_variety_trg before insert or update of round on public.duel_rooms
+for each row execute function public.duel_variety();

@@ -2577,7 +2577,7 @@ function openDuel(){
 // Tempo lacrado, penalidade por jogada extra/desfazer e largada alternada.
 function newRound(base,starter=0){
   const match=(Math.random()*2147483647)|0;
-  duel={base,lvl:base+(Math.random()*4|0),seeds:[match,match^0x9e3779b9],order:[starter,1-starter],idx:0,turn:starter,times:[null,null],stats:[null,null],undos:0,live:false};
+  duel={base,lvl:base===1?1+(Math.random()*20|0):base===9?21+(Math.random()*40|0):61+(Math.random()*40|0),seeds:[match,match^0x9e3779b9],order:[starter,1-starter],idx:0,turn:starter,times:[null,null],stats:[null,null],undos:0,live:false};
   ready();
 }
 function ready(){
