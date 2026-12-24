@@ -262,7 +262,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard{display:none}
 #home.novice #openduel{grid-column:1/-1;height:64px}
 #home.novice .hud{justify-content:flex-end}
-#home.novice #openfriends{display:none}
+#home.novice #openfriends,#home.novice #bell{display:none}
 #bell{position:relative;background:#7a3c00;border-color:#ffd27f #3d1e00 #3d1e00 #ffd27f}
 #bell-badge{position:absolute;top:-8px;right:-8px;min-width:20px;padding:2px 4px;background:#e60000;color:#fff;border:2px solid #fff;font-style:normal;font-size:.62rem;line-height:1}
 #openfriends{position:relative}
@@ -1814,6 +1814,9 @@ function renderRankList(){
   });
 }
 async function loadRank(){
+  if(!rNick&&window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.profileMe){
+    try{const me=await window.lpCloud.profileMe();if(me&&me.nick){rNick=me.nick;try{localStorage.setItem('lp-nick',rNick)}catch(e){}}}catch(e){}
+  }
   if(rMode==='rush'&&rSrc==='local'){renderRankOpt();renderRankList();return}
   if(rMode==='rush'){
     if(!window.lpCloud||!window.lpCloud.fetchRushRank){
@@ -2415,7 +2418,7 @@ const odOpp=()=>od.role?od.host:(od.guest||'aguardando…');
 function odLobby(){
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
-    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Cada um joga o seu tabuleiro (mesma dificuldade, desenho diferente) e o tempo fica lacrado até os dois terminarem.`,[
+    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Cada um joga o seu tabuleiro (mesma dificuldade, desenho diferente) e o tempo fica lacrado até os dois terminarem.`,[
       ['▶ Jogar minha vez|seu tabuleiro exclusivo te espera',odPlay,'d-easy'],
       ['📤 Compartilhar desafio|manda o link para a outra pessoa',async()=>{
         const txt=`⚔️ Te desafio no Liga Pontos! Entra aí: ${link} (código ${od.code})`;
@@ -2563,7 +2566,8 @@ function friendAnswer(n){
   ],{ic:'💌',duel:true});
 }
 function friendProfile(f){
-  panel('@'+f.nick,`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`,[
+  const semProgresso=!f.estrelas&&!f.conquistas&&f.fase<=1;
+  panel('@'+f.nick,semProgresso?`@${f.nick} ainda não tem progresso sincronizado na nuvem. Quando ele(a) jogar logado com Google, fase, estrelas e conquistas aparecem aqui.`:`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`,[
     ['⚔️ Desafiar para duelo|cria a sala e você manda o link',()=>odDoCreate(myNick,9),'d-easy'],
     ['🎁 Enviar moedas|presente da sua carteira (máx. 100/dia)',()=>coinGift(f),'d-med'],
     ['Voltar',openFriends,'d-sub']
@@ -2894,6 +2898,10 @@ function saveLocalQuiet(){
 function authUI(user){
   const b=$('authbtn');if(!b)return;
   b.textContent=user?'Sair da conta':'Entrar com Google';
+  if(user&&window.lpCloud&&window.lpCloud.profileMe){
+    window.lpCloud.profileMe().then(me=>{if(me&&me.nick){myNick=me.nick;b.textContent=`Conta: @${me.nick} · Sair`}}).catch(()=>{});
+  }
+  if(typeof refreshBell==='function')refreshBell();
 }
 $('authbtn').onclick=async()=>{
   if(!window.lpCloud){note('Salvo só neste aparelho.');return}
