@@ -1079,7 +1079,7 @@ function rushBoardCfg(st){
 function generate(){
   const dow=dailyMode?new Date().getDay():0;
   const rc=rushMode?rushBoardCfg(rushStage):null;
-  seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):(duel&&duel.seeds?duel.seeds[duel.turn]:level*7919);
+  seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):(duel&&duel.seeds?duel.seeds[duel.turn]:level*7919+variant*104729);
   N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):Math.min(12,4+Math.floor((level-1)/4));
   // depois do maior tabuleiro, menos cores = caminhos mais longos
   const k=rushMode?N:dailyMode?N:(N<10?N:10-level%3);
@@ -1108,8 +1108,9 @@ function generate(){
   const W=rushMode?rc.w:dailyMode?Math.min(4,2+(dailyHash(dailyKey+'w')%3)):(level<12?0:Math.min(Math.floor(N*N*.25),1+Math.floor((level-12)/2)));
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
 }
-let goldStar=-1,goldBonus=0;
+let goldStar=-1,goldBonus=0,variant=0;
 function load(keepClock=false){
+  if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*8|0;
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
   goldStar=-1;goldBonus=0;
@@ -1384,7 +1385,7 @@ function draw(){
   render();
   const fill=new Set(paths.flat()).size;
   const T=wTheme(level);
-  $('lv').innerHTML=duel?duel.online?`⚔️ ${od?od.host+' × '+(od.guest||'…'):'Duelo online'}<small>Rodada ${od?od.round:1} · código ${od?od.code:''}</small>`:`Duelo<small>Jogador ${duel.turn+1}</small>`:rushMode?`Corrida · F${rushStage}<small>${rushScore} pts${rushCombo>1?` · ×${rushCombo}`:''}</small>`:dailyMode?`Diária<small>📅 ${dayLabel(dailyKey)} · ${T.name}</small>`:`Fase ${level}<small>${T.icon} ${T.name}${boss()?' · CHEFE':''}</small>`;
+  $('lv').innerHTML=duel?duel.online?`⚔️ ${od?od.host+' × '+(od.guest||'…'):'Duelo online'}<small>Rodada ${od?od.round:1} · código ${od?od.code:''}</small>`:`Duelo<small>Jogador ${duel.turn+1}</small>`:rushMode?`Corrida · F${rushStage}<small>${rushScore} pts${rushCombo>1?` · ×${rushCombo}`:''}</small>`:dailyMode?`Diária<small>📅 ${dayLabel(dailyKey)} · ${T.name}</small>`:`Fase ${level}<small>${T.icon} ${T.name}${boss()?' · CHEFE':''} · variante ${'ABCDEFGH'[variant]}</small>`;
   applyWorldTheme(level);
   $('st').innerHTML=rushMode?`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>${rushCleared} feitas</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`:`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`;
   const goOn=!!(card[slot]||hasProgress()),left_=(10-best%10)%10;
