@@ -3479,7 +3479,22 @@ async function sync(user){
 function bindCloud(){
   if(!window.lpCloud||bindCloud.ok)return;
   bindCloud.ok=true;
-  window.lpCloud.onAuth(u=>sync(u));
+  window.lpCloud.onAuth(async u=>{
+    await sync(u);
+    // logo após logar: criar o Nick ID se ainda não tiver
+    if(u&&window.lpCloud.profileMe){
+      try{
+        const me=await window.lpCloud.profileMe();
+        myNick=me&&me.nick;
+        if(!myNick){
+          panel('🏷️ Crie seu Nick ID','É seu nome no jogo: aparece nos rankings, amigos e duelos. Escolha bem — trocar depois exige 50.000 pontos na Corrida!',[
+            ['Criar meu @nick agora',()=>nickCreate(),'d-easy'],
+            ['Depois',()=>show('home'),'d-sub']
+          ],{ic:'🏷️',duel:true});
+        }
+      }catch(e){}
+    }
+  });
 }
 addEventListener('lp-cloud-ready',bindCloud);
 load();requestAnimationFrame(loop);bindCloud();sync(window.lpCloud&&window.lpCloud.currentUser);
