@@ -1633,7 +1633,19 @@ const show=id=>['home','map','end','cfg','panel','pause','card','shop-scr','ach-
 function endRush(){rushMode=false;rushActive=false;document.body.classList.remove('rush')}
 function go(l){endDuel();endRush();dailyMode=false;level=l;load();show();intro()}
 function goDaily(){endDuel();endRush();dailyMode=true;dailyKey=dateKey(0);level=dailyWorldLvl(dailyKey);load();show();intro()}
-function startRush(){
+async function startRush(){
+  const user=window.lpCloud&&window.lpCloud.currentUser;
+  if(!user||!myNick){
+    if(user&&!myNick){try{const me=await window.lpCloud.profileMe();if(me&&me.nick)myNick=me.nick}catch(e){}}
+    if(!user||!myNick){
+      panel('⚡ Corrida pelo Ranking','Para jogar a Corrida e salvar sua pontuação no ranking, é obrigatório entrar com Google e criar seu Nick ID. Assim seu recorde fica guardado com seu nome.',[
+        user?['👥 Criar meu Nick ID|leva 10 segundos em Amigos',openFriends,'d-easy']
+            :['🔐 Entrar com Google|depois crie seu Nick ID em Amigos',()=>{const b=$('authbtn');if(b)b.click()},'d-easy'],
+        ['Voltar',()=>show('home'),'d-sub']
+      ],{ic:'🔐',duel:true});
+      return;
+    }
+  }
   endDuel();dailyMode=false;rushMode=true;rushActive=true;
   rushStage=1;rushCleared=0;rushScore=0;rushCombo=0;rushMaxCombo=0;rushCoins=0;rushSavedRun=false;rushIsRec=false;rushInv={h:0,t:0,f:0};
   rushSeed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
