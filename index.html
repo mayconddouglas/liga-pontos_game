@@ -1187,7 +1187,7 @@ function generate(){
 }
 let goldStar=-1,goldBonus=0,variant=0,rushChest=-1;
 function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
-  if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*16|0;
+  if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*64|0;
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
   goldStar=-1;goldBonus=0;
@@ -3177,7 +3177,7 @@ const CHANGELOG=[
   ['🤝 Ranking da campanha entre amigos|e Corrida com ranking geral de todos',null,'news-row'],
   ['🟢 Amigo online|veja quem está jogando agora ou quando foi visto',null,'news-row'],
   ['⭐ Estrela dourada na campanha|chance de bônus de moedas ao vencer a fase',null,'news-row'],
-  ['🎲 16 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null,'news-row'],
+  ['🎲 64 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null,'news-row'],
   ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null,'news-row'],
   ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null,'news-row'],
   ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
