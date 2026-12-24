@@ -1131,7 +1131,7 @@ function load(keepClock=false){
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
-    $('msg').textContent=duel?`Jogador ${duel.turn+1}: seu tabuleiro é exclusivo — mesma dificuldade, desenho diferente.`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'Rejogando a Fase do Dia!':'📅 Fase do Dia: vença para manter sua sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':'Ligue as cores e preencha tudo.'));
+    $('msg').textContent=duel?`Jogador ${duel.turn+1}: seu tabuleiro é exclusivo — mesma dificuldade, desenho diferente.`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':'Ligue as cores e preencha tudo.'));
   }
   rushChest=-1;
   if(rushMode&&Math.random()<.45){
@@ -1415,9 +1415,9 @@ function draw(){
   $('hs').textContent=`★ ${Object.values(got).reduce((a,n)=>a+n,0)}`;$('hc').textContent=`● ${wal.c}`;
   $('hw').textContent=`${world(best)[0]} · ${left_?`chefe em ${left_} fase${left_>1?'s':''}`:'fase chefe!'}`;
   $('seg').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<(best-1)%10?'on':''}"></i>`).join('');
-  const stNow=liveStreak(),dDone=dailyDone(),dBonus=25+Math.min(50,(dDone?stNow:stNow+1)*5);
+  const stNow=liveStreak(),dDone=dailyDone(),dBonus=50+Math.min(50,Math.max(0,(dDone?stNow+1:stNow+1)-1)*10);
   $('homedaily').classList.toggle('done',dDone);
-  $('hd-sub').textContent=dDone?`✓ Feita hoje · 🔥 ${stNow}d`:(stNow?`🔥 ${stNow}d · +${dBonus}●`:`Nova! +${dBonus}●`);
+  $('hd-sub').textContent=dDone?`✓ Feita hoje · volte amanhã · 🔥 ${stNow}d`:(stNow?`🔥 ${stNow}d · ganhe +${dBonus}●`:`Nova! Ganhe +${dBonus}●`);
   $('ha-sub').textContent=`${cfg.ach.length}/${ACHS.length} liberadas`;
   document.body.classList.toggle('calm',!cfg.anim);
   label('undo','↶','Desfazer');label('reset','↻','Reiniciar');label('hint','💡','Dica',rushMode?rushInv.h:hints,60);
@@ -1476,7 +1476,7 @@ function check(){
           cfg.str=cfg.day===dateKey(-1)?cfg.str+1:1;
           cfg.bstr=Math.max(cfg.bstr,cfg.str);
           cfg.dcnt++;cfg.day=dailyKey;
-          gain=25+Math.min(50,cfg.str*5)+(goldStar>=0?goldBonus:0);
+          gain=50+Math.min(50,(cfg.str-1)*10)+(goldStar>=0?goldBonus:0);
           wal.c+=gain;saveWal();
           if(prize){hints++;save('lp-hints',hints)}
           save('lp-cfg',JSON.stringify(cfg));
@@ -2008,7 +2008,7 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
     $('e-moves').textContent=`${m}/${ideal}`;
     $('e-coins').textContent=`● ${wal.c}`;
     if(isDaily){
-      $('e-next').textContent=`🔥 Sequência: ${liveStreak()} ${liveStreak()===1?'dia':'dias'} · Recorde ${cfg.bstr}`;
+      $('e-next').textContent=`🔥 Sequência: ${liveStreak()} ${liveStreak()===1?'dia':'dias'} · volte amanhã por +${50+Math.min(50,liveStreak()*10)}●`;
       $('e-seg').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<Math.min(7,liveStreak())?'on':''}"></i>`).join('');
       $('cont').innerHTML=`🏆 CONQUISTAS<small>${cfg.ach.length}/${ACHS.length} liberadas</small>`;
     }else{
