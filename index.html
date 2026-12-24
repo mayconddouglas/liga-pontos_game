@@ -1677,16 +1677,17 @@ function finishRush(){
   $('re-sc').textContent=String(rushScore);
   $('re-cb').textContent=`×${Math.max(1,rushMaxCombo)}`;
   $('re-cn').textContent=`+${rushCoins}●`;
-  const inp=$('re-nick');inp.value=rNick||'';
+  const inp=$('re-nick');inp.value=myNick?'@'+myNick:(rNick||'');inp.disabled=!!myNick;
   const btn=$('re-save');btn.disabled=false;btn.textContent='SALVAR NO RANKING';
-  setReMsg('');
+  setReMsg(myNick?`Salvando automaticamente como @${myNick}…`:'');
   draw();
   show('rush-end');
+  if(myNick&&rushScore>0)setTimeout(()=>{if(!rushSavedRun)$('re-save').click()},400);
 }
 $('re-nick').oninput=e=>{rNick=e.target.value;try{localStorage.setItem('lp-nick',rNick)}catch(err){}};
 $('re-save').onclick=async()=>{
   if(rushSavedRun)return;
-  const clean=String($('re-nick').value||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
+  const clean=String(myNick||$('re-nick').value||'').trim().replace(/[^a-zA-Z0-9À-ÿ _\-]/g,'').slice(0,18);
   if(clean.length<2){setReMsg('Digite um apelido com pelo menos 2 letras.',true);return}
   rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
   const btn=$('re-save');btn.disabled=true;btn.textContent='SALVANDO...';
