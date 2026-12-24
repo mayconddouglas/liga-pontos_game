@@ -1110,7 +1110,7 @@ function generate(){
 }
 let goldStar=-1,goldBonus=0,variant=0;
 function load(keepClock=false){
-  if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*8|0;
+  if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*16|0;
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
   goldStar=-1;goldBonus=0;
@@ -1385,7 +1385,7 @@ function draw(){
   render();
   const fill=new Set(paths.flat()).size;
   const T=wTheme(level);
-  $('lv').innerHTML=duel?duel.online?`⚔️ ${od?od.host+' × '+(od.guest||'…'):'Duelo online'}<small>Rodada ${od?od.round:1} · código ${od?od.code:''}</small>`:`Duelo<small>Jogador ${duel.turn+1}</small>`:rushMode?`Corrida · F${rushStage}<small>${rushScore} pts${rushCombo>1?` · ×${rushCombo}`:''}</small>`:dailyMode?`Diária<small>📅 ${dayLabel(dailyKey)} · ${T.name}</small>`:`Fase ${level}<small>${T.icon} ${T.name}${boss()?' · CHEFE':''} · variante ${'ABCDEFGH'[variant]}</small>`;
+  $('lv').innerHTML=duel?duel.online?`⚔️ ${od?od.host+' × '+(od.guest||'…'):'Duelo online'}<small>Rodada ${od?od.round:1} · código ${od?od.code:''}</small>`:`Duelo<small>Jogador ${duel.turn+1}</small>`:rushMode?`Corrida · F${rushStage}<small>${rushScore} pts${rushCombo>1?` · ×${rushCombo}`:''}</small>`:dailyMode?`Diária<small>📅 ${dayLabel(dailyKey)} · ${T.name}</small>`:`Fase ${level}<small>${T.icon} ${T.name}${boss()?' · CHEFE':''}</small>`;
   applyWorldTheme(level);
   $('st').innerHTML=rushMode?`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>${rushCleared} feitas</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`:`<span>Cores ${sol.filter((_,i)=>done(i)).length}/${sol.length}</span><span>Casas ${Math.round(fill*100/(N*N-rocks.size))}%</span>`;
   const goOn=!!(card[slot]||hasProgress()),left_=(10-best%10)%10;
