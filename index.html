@@ -611,6 +611,8 @@ main nav button{height:62px}
 #db button.d-med{background:#d98a00;color:#fff;border-color:#ffe08a #7a4800 #7a4800 #ffe08a}
 #db button.d-hard{background:#e60000;color:#fff;border-color:#ff8a8a #7a0000 #7a0000 #ff8a8a}
 #db button.d-sub{background:#25255a;color:#d6daff;border-color:#6e6ec9 #111145 #111145 #6e6ec9}
+#db button.news-row{background:#14143c;color:#e8ecff;border-color:#2c2f6e;text-align:left;padding:7px 10px;font-size:.56rem;letter-spacing:.5px;box-shadow:none;cursor:default}
+#db button.news-row small{font-size:.5rem;opacity:.75;margin-top:2px}
 </style>
 </head>
 <body>
@@ -2841,15 +2843,15 @@ setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
 const CHANGELOG=[
   ['🆕 Versão 1.0.1 (beta) — o que tem de novo',null,'d-head'],
-  ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null],
-  ['👁 Ver rival ao vivo|acompanhe o tabuleiro do outro durante o duelo',null],
-  ['🔔 Painel de notificações|pedidos de amizade, desafios e presentes no sino',null],
-  ['🤝 Ranking da campanha entre amigos|e Corrida com ranking geral de todos',null],
-  ['🟢 Amigo online|veja quem está jogando agora ou quando foi visto',null],
-  ['⭐ Estrela dourada na campanha|chance de bônus de moedas ao vencer a fase',null],
-  ['🎲 16 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null],
-  ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null],
-  ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null],
+  ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null,'news-row'],
+  ['👁 Ver rival ao vivo|acompanhe o tabuleiro do outro durante o duelo',null,'news-row'],
+  ['🔔 Painel de notificações|pedidos de amizade, desafios e presentes no sino',null,'news-row'],
+  ['🤝 Ranking da campanha entre amigos|e Corrida com ranking geral de todos',null,'news-row'],
+  ['🟢 Amigo online|veja quem está jogando agora ou quando foi visto',null,'news-row'],
+  ['⭐ Estrela dourada na campanha|chance de bônus de moedas ao vencer a fase',null,'news-row'],
+  ['🎲 16 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null,'news-row'],
+  ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null,'news-row'],
+  ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null,'news-row'],
   ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.0.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
     ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
     ['Voltar',()=>show('home'),'d-sub']
