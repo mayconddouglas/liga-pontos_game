@@ -1519,7 +1519,7 @@ function check(){
         const isFirst=!dailyDone(),prize=isFirst&&stars===3;
         let gain=0;
         if(isFirst){
-          cfg.str=cfg.day===dateKey(-1)?cfg.str+1:1;
+          if(cfg.day===dateKey(-1))cfg.str++;else if(cfg.shield&&cfg.str>0){cfg.shield=0;cfg.str++}else cfg.str=1;
           cfg.bstr=Math.max(cfg.bstr,cfg.str);
           cfg.dcnt++;cfg.day=dailyKey;
           gain=50+Math.min(50,(cfg.str-1)*10)+(goldStar>=0?goldBonus:0);
@@ -1534,7 +1534,7 @@ function check(){
       const prize=stars===3&&level>=best&&boss();
       if(prize){hints++;save('lp-hints',hints)}
       // moedas só na primeira vez que passa a fase
-      const gain=level>=best?(2+stars*2)*(boss()?2:1)+(goldStar>=0?goldBonus:0):0;wal.c+=gain;saveWal();
+      let gain=level>=best?(2+stars*2)*(boss()?2:1)+(goldStar>=0?goldBonus:0):0;if(gain&&cfg.x2){gain*=2;cfg.x2=0;save('lp-cfg',JSON.stringify(cfg))}wal.c+=gain;saveWal();
       best=Math.max(best,level+1);party();
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
@@ -3086,7 +3086,28 @@ function renderShop(){
     const rows=[
       {ic:'💡',name:'Dica',desc:'Revela o caminho certo de uma cor.',have:`Tem ${hints}`,price:60,fn:()=>buyItem(60,()=>hints++,'Dica')},
       {ic:'⏱',name:'+30 segundos',desc:'Ganha mais tempo no cronômetro.',have:`Tem ${wal.t}`,price:40,fn:()=>buyItem(40,()=>wal.t++,'+30 segundos')},
-      {ic:'❄',name:'Congelar 10s',desc:'Pausa o cronômetro por 10 segundos.',have:`Tem ${wal.f}`,price:50,fn:()=>buyItem(50,()=>wal.f++,'Congelar 10s')}
+      {ic:'❄',name:'Congelar 10s',desc:'Pausa o cronômetro por 10 segundos.',have:`Tem ${wal.f}`,price:50,fn:()=>buyItem(50,()=>wal.f++,'Congelar 10s')},
+      {ic:'🎒',name:'Kit Sobrevivência',desc:'3 dicas + 2× +30s + 1 congelar. Sai mais barato que separado!',have:'Economize 60●',price:250,fn:()=>buyItem(250,()=>{hints+=3;wal.t+=2;wal.f++},'Kit Sobrevivência')},
+      {ic:'🧰',name:'Baú Surpresa',desc:'Pode vir dica, tempo, congelar… ou até 300 moedas!',have:'Sorte!',price:100,fn:()=>{
+        if(wal.c<100){shopFlash(`Faltam ${100-wal.c} moedas para o Baú Surpresa.`,true);fx(180,.12);return}
+        wal.c-=100;const r=Math.random();let prize;
+        if(r<.30){hints+=2;prize='💡 +2 dicas'}
+        else if(r<.55){wal.t+=2;prize='⏱ +2 itens de +30s'}
+        else if(r<.75){wal.f+=2;prize='❄ +2 congelar'}
+        else if(r<.95){wal.c+=180;prize='🪙 +180 moedas'}
+        else{wal.c+=300;prize='🎉 JACKPOT! +300 moedas'}
+        saveWal();save('lp-hints',hints);auto();draw();popCoins();
+        [0,7,12,19].forEach((nt,idx)=>fx(NOTE(nt+12),.2,idx*.07));buzz([40,40,80]);
+        shopFlash(`🧰 Baú aberto: ${prize}!`);renderShop();
+      }},
+      {ic:'🛡️',name:'Escudo de Sequência',desc:'Faltou um dia? O escudo salva sua sequência da Fase do Dia.',have:cfg.shield?'Ativo ✓':'Nenhum',price:150,fn:()=>{
+        if(cfg.shield){shopFlash('Você já tem um escudo ativo.');return}
+        buyItem(150,()=>{cfg.shield=1;save('lp-cfg',JSON.stringify(cfg))},'Escudo de Sequência');
+      }},
+      {ic:'✖️',name:'Moedas em Dobro',desc:'A próxima fase da campanha paga o dobro de moedas.',have:cfg.x2?'Ativo ✓':'Nenhum',price:80,fn:()=>{
+        if(cfg.x2){shopFlash('Dobro já está ativo para a próxima fase.');return}
+        buyItem(80,()=>{cfg.x2=1;save('lp-cfg',JSON.stringify(cfg))},'Moedas em Dobro');
+      }}
     ];
     if(!sBack&&!dailyMode&&!rushMode){
       rows.push({
