@@ -2677,7 +2677,7 @@ function odLobby(){
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
     panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Os dois jogam o MESMO tabuleiro, ao mesmo tempo, e o tempo fica lacrado até os dois terminarem.`,[
-      ['▶ Jogar minha vez|seu tabuleiro exclusivo te espera',odPlay,'d-easy'],
+      ['▶ Jogar minha vez|mesmo tabuleiro do rival, ao mesmo tempo',odCountdown,'d-easy'],
       ['📤 Compartilhar desafio|manda o link para a outra pessoa',async()=>{
         const txt=`⚔️ Te desafio no Liga Pontos! Entra aí: ${link} (código ${od.code})`;
         try{if(navigator.share)await navigator.share({title:'Liga Pontos',text:txt,url:link});
@@ -2734,6 +2734,19 @@ function odSpectate(){
   };
   const tick=async()=>{try{const st=await window.lpCloud.duelState(od.code,od.token);odSync(st);drawOpp(st.opp_prog)}catch(e){}};
   tick();clearInterval(ov._t);ov._t=setInterval(tick,1000);
+}
+function odCountdown(){
+  let n=3;
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,7,15,.92);color:#fff;font-family:Georgia,serif';
+  ov.innerHTML='<div style="font-size:15px;letter-spacing:4px;color:#c9a227">PREPARA…</div><div id="cd-n" style="font-size:110px;font-weight:700;line-height:1.1">3</div><div style="color:#94a3b8">mesmo tabuleiro, ao mesmo tempo</div>';
+  document.body.appendChild(ov);
+  const iv=setInterval(()=>{
+    n--;
+    if(n>0){ov.querySelector('#cd-n').textContent=n;try{buzz(60)}catch(e){}}
+    else if(n===0){ov.querySelector('#cd-n').textContent='VAI!';ov.querySelector('#cd-n').style.color='#22c55e';try{buzz([80,40,160])}catch(e){}}
+    else{clearInterval(iv);ov.remove();odPlay()}
+  },750);
 }
 function odPlay(){
   odStop();
@@ -2802,7 +2815,7 @@ async function odRematch(){
     odPoll=setInterval(async()=>{
       try{
         const s=await window.lpCloud.duelState(od.code,od.token);odSync(s);
-        if(od.round!==prevRound){odStop();challengeToast('⚔️ Revanche aceita! Bora!');odLobby()}
+        if(od.round!==prevRound){odStop();challengeToast('⚔️ Revanche aceita! Bora!');odCountdown()}
         else if(s.rematch_by===-2){odStop();panel('Revanche recusada','O rival não quis revanche agora.',[['Voltar',()=>show('home'),'d-sub']],{ic:'↻',duel:true})}
       }catch(e){}
     },1500);
@@ -2814,7 +2827,7 @@ function odCheckRematch(st){
   rematchShownRound=st.round;
   try{buzz([120,60,120])}catch(e){}
   panel('⚔️ Pedido de revanche!',`${od.role===0?od.guest:od.host} quer revanche! Aceita entrar juntos no tabuleiro novo?`,[
-    ['✅ Aceitar revanche',async()=>{try{const s=await window.lpCloud.duelRematch(od.code,od.token);odSync(s);odLobby()}catch(e){odErr(e)}},'d-easy'],
+    ['✅ Aceitar revanche',async()=>{try{const s=await window.lpCloud.duelRematch(od.code,od.token);odSync(s);odCountdown()}catch(e){odErr(e)}},'d-easy'],
     ['Recusar',async()=>{try{await window.lpCloud.duelRematchDecline(od.code,od.token)}catch(e){} show('home')},'d-sub']
   ],{ic:'⚔️',duel:true});
 }
