@@ -1392,9 +1392,9 @@ function render(){
 }
 // só troca o conteúdo quando muda, para não atrapalhar o toque
 function label(id,icon,text,n,price){
-  const b=$(id),html=`<i>${icon}</i>${text}${n===undefined?'':`<em>${n||'●'+price}</em>`}`;
+  const b=$(id),html=rushMode&&n!==undefined?`<i>${icon}</i>${text}<em>×${n}</em>`:`<i>${icon}</i>${text}${n===undefined?'':`<em>${n||'●'+price}</em>`}`;
   if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
-  b.classList.toggle('empty',n===0&&wal.c<price);
+  b.classList.toggle('empty',rushMode?n===0:n===0&&wal.c<price);
 }
 function draw(){
   render();
@@ -1591,7 +1591,7 @@ $('hint').onclick=()=>{
   if(i<0)i=sol.findIndex((_,j)=>!done(j));
   if(i<0)i=sol.findIndex((_,j)=>!right(j));
   if(i<0)return;
-  if(hints<1){if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
+  if(hints<1){if(rushMode){$('msg').textContent='Sem dicas. Pegue um baú 🧰 no tabuleiro para liberar!';return}if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
   hist.push(paths.map(p=>[...p]));hints--;used=true;started=true;save('lp-hints',hints);auto();
   // remove apenas linhas que realmente cruzam o caminho da dica
   const usedCells=new Set(sol[i]);
@@ -2941,7 +2941,7 @@ function pay(price){
 function boost(item,use){
   if(won)return;
   if(noClock()){$('msg').textContent='Nesta fase não tem relógio. Sem pressa!';return}
-  if(!wal[item]){if(!pay(item==='t'?40:50))return;wal[item]++}
+  if(!wal[item]){if(rushMode){$('msg').textContent='Sem esse item. Pegue um baú 🧰 no tabuleiro para liberar!';return}if(!pay(item==='t'?40:50))return;wal[item]++}
   wal[item]--;use();started=true;saveWal();auto();draw();
 }
 $('addt').onclick=()=>boost('t',()=>{left+=30000;paint()});
