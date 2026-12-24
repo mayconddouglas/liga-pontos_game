@@ -228,7 +228,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 .hud{display:flex;gap:8px;align-items:center}
 .hud span{background:#000;border:2px solid #9a9aff;padding:10px 10px;font-size:.8rem;color:#ffe600;white-space:nowrap}
 .hud-btns{margin-left:auto;display:flex;gap:6px}
-.hud button{margin-left:0;min-width:58px;height:42px;padding:2px 6px;font-size:1.05rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
+.hud button{margin-left:0;min-width:50px;height:42px;padding:2px 6px;font-size:1.05rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
 .hud button small{font-size:.52rem;color:var(--mute)}
 #homerank{background:#2d1b69;border-color:#b48cff #140a36 #140a36 #b48cff}
 #home .title{font-size:3.2rem}
@@ -620,7 +620,7 @@ main nav button{height:62px}
 <div class="scr" id="home">
 <div class="floats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="wrap">
-<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="newsbtn" aria-label="Novidades" style="position:relative">📰<small>News</small><em id="news-badge" style="position:absolute;top:-9px;right:-9px;background:#e60000;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px 6px;font-style:normal;font-size:.55rem;font-weight:800">NEW</em></button><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button></div></div>
+<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="newsbtn" aria-label="Novidades" style="position:relative">📰<small>News</small><em id="news-badge" style="position:absolute;top:-9px;right:-9px;background:#e60000;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px 6px;font-style:normal;font-size:.55rem;font-weight:800">NEW</em></button><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
 <div class="title">LIGA<br>PONTOS</div>
 <div class="logo" aria-hidden="true"><i></i><s></s><i></i></div>
 <p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas.</p>
@@ -640,7 +640,7 @@ main nav button{height:62px}
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
-<div style="display:flex;gap:8px;align-items:stretch"><button id="homecfg" style="flex:0 0 auto;padding:8px 14px">⚙ Ajustes</button><button id="aboutlink" style="flex:1">© 2026 Brazeo.AI · Liga Pontos v1.0.1 (beta) · 🆕 novidades</button></div>
+<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.0.1 (beta) · 🆕 novidades</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
 <div class="scr" id="ach-scr" hidden>
