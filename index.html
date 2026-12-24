@@ -2498,6 +2498,7 @@ function odLobby(){
         try{if(navigator.share)await navigator.share({title:'Liga Pontos',text:txt,url:link});
         else{await navigator.clipboard.writeText(txt);alert('Link copiado! Cola no WhatsApp.')}}catch(e){}
       }],
+      ['👁 Ver rival ao vivo|acompanhe o tabuleiro dele(a)',odSpectate],
       ['Sair',odQuit,'d-sub']
     ],{ic:'⚔️',duel:true,score:[`${od.host}: ${od.hs}`,`${od.guest||'???'}: ${od.gs}`]});
   };
@@ -2513,12 +2514,56 @@ function odSync(st){
   od.lvl=st.lvl;od.round=st.round;od.seed=st.my_seed;od.host=st.host_name;od.guest=st.guest_name;od.guestJoined=st.guest_joined;
   od.hs=st.host_score;od.gs=st.guest_score;od.meDone=st.me_done;od.oppDone=st.opp_done;
 }
+let odProgTimer=null,odLastProg='';
+function odSendProg(){
+  if(!od||!duel||!duel.online)return;
+  const prog={n:N,paths,ends:sol.map(q=>[q[0],q[q.length-1]]),rocks:[...rocks]};
+  const sig=JSON.stringify(prog.paths);
+  if(sig===odLastProg)return;odLastProg=sig;
+  window.lpCloud.duelProgress(od.code,od.token,prog).catch(()=>{});
+}
+function odSpectate(){
+  let ov=$('spectate-ov');
+  if(!ov){
+    ov=document.createElement('div');ov.id='spectate-ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:70;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
+    ov.innerHTML='<b id="spectate-title" style="color:#ffe600;font-size:18px"></b><canvas id="spectate-cv" width="300" height="300" style="width:min(86vw,340px);border:3px solid #7fe8ff;border-radius:10px;background:#041528"></canvas><small id="spectate-info" style="color:#cfe8ff"></small><button id="spectate-close" style="background:#ffb300;color:#3a2400;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16px">Fechar</button>';
+    document.body.append(ov);
+    ov.querySelector('#spectate-close').onclick=()=>{ov.hidden=true;clearInterval(ov._t)};
+  }
+  ov.hidden=false;
+  ov.querySelector('#spectate-title').textContent=`👁 ${odOpp()} jogando ao vivo`;
+  const drawOpp=prog=>{
+    const cv2=ov.querySelector('#spectate-cv'),g2=cv2.getContext('2d'),W=cv2.width;
+    g2.clearRect(0,0,W,W);
+    if(!prog||!prog.n){ov.querySelector('#spectate-info').textContent='Esperando o rival começar a jogar…';return}
+    const n=prog.n,s=W/n,xy=c=>[(c%n+.5)*s,((c/n|0)+.5)*s];
+    g2.strokeStyle='#114575';g2.lineWidth=1;
+    for(let i=1;i<n;i++){g2.beginPath();g2.moveTo(i*s,0);g2.lineTo(i*s,W);g2.moveTo(0,i*s);g2.lineTo(W,i*s);g2.stroke()}
+    (prog.rocks||[]).forEach(c=>{const[x,y]=xy(c);g2.fillStyle='#4e6d88';g2.fillRect(x-s*.38,y-s*.38,s*.76,s*.76)});
+    (prog.paths||[]).forEach((path,i)=>{
+      if(path.length>1){g2.strokeStyle=COL[i];g2.lineWidth=s*.3;g2.lineCap='round';g2.beginPath();path.forEach(c=>g2.lineTo(...xy(c)));g2.stroke()}
+    });
+    (prog.ends||[]).forEach((e,i)=>{e.forEach(c=>{const[x,y]=xy(c);g2.fillStyle=COL[i];g2.beginPath();g2.arc(x,y,s*.34,0,6.28);g2.fill();g2.fillStyle='#fff';g2.font=`bold ${s*.4}px sans-serif`;g2.textAlign='center';g2.textBaseline='middle';g2.fillText(i+1,x,y)})});
+    const fill=new Set((prog.paths||[]).flat()).size,total=n*n-(prog.rocks||[]).length;
+    ov.querySelector('#spectate-info').textContent=`${odOpp()} preencheu ${Math.round(fill*100/total)}% do tabuleiro`;
+  };
+  const tick=async()=>{try{const st=await window.lpCloud.duelState(od.code,od.token);odSync(st);drawOpp(st.opp_prog)}catch(e){}};
+  tick();clearInterval(ov._t);ov._t=setInterval(tick,1000);
+}
 function odPlay(){
   odStop();
   duel={online:true,base:od.base,lvl:od.lvl,turn:od.role,seeds:[],undos:0,live:true};
   duel.seeds[od.role]=od.seed;
   document.body.classList.add('duel');level=od.lvl;load();show();
   $('msg').textContent=`⚔️ ${od.name} × ${odOpp()} — seu tabuleiro é exclusivo. Boa sorte!`;
+  odLastProg='';odSendProg();
+  clearInterval(odProgTimer);odProgTimer=setInterval(odSendProg,700);
+  let sb=$('spectate-btn');
+  if(!sb){sb=document.createElement('button');sb.id='spectate-btn';sb.textContent='👁 Ver rival';
+    sb.style.cssText='position:fixed;right:12px;bottom:104px;z-index:55;background:#123a6b;color:#cfe8ff;border:2px solid #7fe8ff;border-radius:999px;padding:9px 14px;font-weight:800';
+    sb.onclick=odSpectate;document.body.append(sb)}
+  sb.hidden=false;
 }
 async function odFinish(ms){
   const d=duel;d.live=false;won=true;
@@ -2547,7 +2592,9 @@ function odResult(st){
     ],{ic:w<0?'🤝':'🏆',duel:true,score:[`${st.host_name}: ${st.host_score}`,`${st.guest_name}: ${st.guest_score}`]});
     return;
   }
+  clearInterval(odProgTimer);const sb=$('spectate-btn');if(sb)sb.hidden=true;
   panel('Tempo lacrado! 🔒',`Você terminou, ${od.name}. Agora é esperar ${odOpp()} terminar a vez ${od.oppDone?'':''}— o resultado aparece aqui sozinho.`,[
+    ['👁 Ver rival ao vivo|acompanhe o tabuleiro dele(a)',odSpectate,'d-easy'],
     ['Sair (o resultado fica na sala)',odQuit,'d-sub']
   ],{ic:'⏳',duel:true,score:[`${od.host}: ${od.hs}`,`${od.guest||'???'}: ${od.gs}`]});
   odStop();
@@ -2561,7 +2608,7 @@ async function odRematch(){
   try{const st=await window.lpCloud.duelRematch(od.code,od.token);odSync(st);odLobby()}
   catch(e){odErr(e)}
 }
-function odQuit(){odStop();od=null;endDuel();level=best;load();show('home')}
+function odQuit(){odStop();clearInterval(odProgTimer);const sb=$('spectate-btn');if(sb)sb.hidden=true;od=null;endDuel();level=best;load();show('home')}
 // link de desafio: ?duelo=CODIGO entra direto na sala
 try{
   const dc=new URLSearchParams(location.search).get('duelo');

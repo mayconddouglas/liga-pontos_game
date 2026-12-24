@@ -188,6 +188,7 @@ begin
     'my_seed', case when me = 0 then r.host_seed else r.guest_seed end,
     'host_name', r.host_name, 'guest_name', r.guest_name,
     'guest_joined', r.guest_token is not null,
+    'opp_prog', case when p_token = r.host_token then r.guest_prog else r.host_prog end,
     'host_score', r.host_score, 'guest_score', r.guest_score,
     'me_done', case when me = 0 then r.host_time is not null else r.guest_time is not null end,
     'opp_done', case when me = 0 then r.guest_time is not null else r.host_time is not null end,
@@ -630,3 +631,24 @@ language sql security definer set search_path = public as $$
   ) s
 $$;
 grant execute on function public.rush_rank_all() to anon, authenticated;
+
+-- Espectador do duelo: progresso ao vivo do tabuleiro de cada um
+alter table public.duel_rooms add column if not exists host_prog jsonb;
+alter table public.duel_rooms add column if not exists guest_prog jsonb;
+
+create or replace function public.duel_progress(p_code text, p_token uuid, p_prog jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r public.duel_rooms;
+begin
+  select * into r from public.duel_rooms where code = upper(trim(p_code)) for update;
+  if not found then raise exception 'sala não encontrada'; end if;
+  if p_token = r.host_token then
+    update public.duel_rooms set host_prog = p_prog, updated_at = now() where code = r.code;
+  elsif p_token = r.guest_token then
+    update public.duel_rooms set guest_prog = p_prog, updated_at = now() where code = r.code;
+  else
+    raise exception 'token inválido';
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.duel_progress(text, uuid, jsonb) to anon, authenticated;
