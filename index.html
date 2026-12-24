@@ -1693,7 +1693,7 @@ cv.onpointerup=()=>{
 cv.onpointercancel=()=>{drag=-1;press=null};
 let aiResets=0,aiLevel=-1,aiOffered=false,hintCell=-1,hintColor=-1,hintCells=[];
 // títulos pelo recorde na Corrida pelo Ranking
-const TITLES=[[50000,'👑 Lenda'],[35000,'♛ Soberano'],[20000,'🧙 Mestre'],[10000,'⚔️ Veterano'],[5000,'🎮 Jogador'],[1000,'🌱 Aprendiz'],[1,'⭐ Iniciante'],[0,'🐣 Novato']];
+const TITLES=[[100000,'👑 Lenda'],[70000,'♛ Soberano'],[45000,'🧙 Mestre'],[30000,'⚔️ Veterano'],[18000,'🎮 Jogador'],[8000,'🌱 Aprendiz'],[2000,'⭐ Iniciante'],[0,'🐣 Novato']];
 const titleOf=score=>(TITLES.find(t=>score>=t[0])||TITLES[TITLES.length-1])[1];
 $('reset').onclick=()=>{
   if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
@@ -1994,7 +1994,7 @@ function renderRankList(){
     rows.forEach((row,idx)=>{
       const el=document.createElement('div');
       const isMe=rSrc==='global'&&me&&row.userId===me;
-      const tCls=row.score>=50000?' t-lenda':row.score>=35000?' t-soberano':row.score>=20000?' t-mestre':'';
+      const tCls=row.score>=100000?' t-lenda':row.score>=70000?' t-soberano':row.score>=45000?' t-mestre':'';
       el.className=`rrow${isMe?' me':''}${idx===0?' top1':''}${tCls}`;
       const pos=document.createElement('div');pos.className='rpos';
       pos.textContent=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
