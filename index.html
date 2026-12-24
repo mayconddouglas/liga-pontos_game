@@ -1437,6 +1437,7 @@ function render(){
   });
   // paredes temáticas por cima das células, mas antes dos pinos
   walls.forEach(k=>{const[a,b]=k.split('-').map(Number);drawWall(a,b,s,wi,T,now)});
+  if(hintCell>=0){const[hx,hy]=xy(hintCell);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.65+.35*Math.sin(now/140);g.strokeRect(hx-s*.42,hy-s*.42,s*.84,s*.84);g.restore()}
   arrows.forEach(k=>{const[a,b]=k.split('>').map(Number);const[x1,y1]=xy(a),[x2,y2]=xy(b);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
     g.save();g.fillStyle='#ffd54f';g.strokeStyle='#7a4d00';g.lineWidth=1.5;g.beginPath();
     g.moveTo(mx+dx*s*.20,my+dy*s*.20);g.lineTo(mx-dy*s*.13-dx*s*.10,my-dx*s*.13-dy*s*.10);g.lineTo(mx+dy*s*.13-dx*s*.10,my+dx*s*.13-dy*s*.10);
@@ -1683,7 +1684,7 @@ cv.onpointerup=()=>{
   hist.push(paths.map(q=>[...q]));paths[o]=keep;fx(200,.1);check();
 };
 cv.onpointercancel=()=>{drag=-1;press=null};
-let aiResets=0,aiLevel=-1,aiOffered=false;
+let aiResets=0,aiLevel=-1,aiOffered=false,hintCell=-1,hintColor=-1;
 $('reset').onclick=()=>{
   if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
   if(aiLevel!==level){aiLevel=level;aiResets=0;aiOffered=false}
@@ -1714,6 +1715,17 @@ $('hint').onclick=()=>{
   if(i<0)return;
   if(rushMode){if(rushInv.h<1){$('msg').textContent='Sem dicas. Pegue um baú 🧰 no tabuleiro para liberar!';return}rushInv.h--}
   else if(hints<1){if(!(noClock()&&!used)&&!pay(60))return;hints++} // primeira dica do tutorial é grátis
+  // IA adaptativa (Fase C): dica que ensina o próximo passo primeiro
+  if(!rushMode&&hintColor!==i){
+    hintColor=i;
+    const cur=paths[i].length?paths[i][paths[i].length-1]:sol[i][0];
+    const idx=sol[i].indexOf(cur);
+    hintCell=idx>=0&&idx<sol[i].length-1?sol[i][idx+1]:sol[i][1];
+    if(!rushMode){hints--;save('lp-hints',hints)}used=true;started=true;auto();draw();
+    $('msg').textContent=`💡 Próximo passo da cor ${i+1}: a casa piscando. Toque em Dica de novo para revelar o caminho inteiro.`;
+    return;
+  }
+  hintColor=-1;hintCell=-1;
   hist.push(paths.map(p=>[...p]));if(!rushMode){hints--;save('lp-hints',hints)}used=true;started=true;auto();
   // remove apenas linhas que realmente cruzam o caminho da dica
   const usedCells=new Set(sol[i]);
