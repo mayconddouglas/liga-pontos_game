@@ -935,12 +935,12 @@ function ensureCosCfg(){
   if(!PALETTES.some(p=>p.id===cfg.pal))cfg.pal='arc';
   if(!BLK_STYLES.some(b=>b.id===cfg.blk))cfg.blk='cls';
   if(!TRL_STYLES.some(t=>t.id===cfg.trl))cfg.trl='ene';
-  cfg.own=Array.isArray(cfg.own)?[...new Set(cfg.own.filter(k=>typeof k==='string'))].slice(0,30):[];
+  cfg.own=Array.isArray(cfg.own)?[...new Set(cfg.own.filter(k=>typeof k==='string'))].slice(0,100):[];
   cfg.day=typeof cfg.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(cfg.day)?cfg.day:'';
   cfg.str=Math.max(0,Math.min(10000,cfg.str|0));
   cfg.bstr=Math.max(0,Math.min(10000,cfg.bstr|0));
   cfg.dcnt=Math.max(0,Math.min(10000,cfg.dcnt|0));
-  cfg.ach=Array.isArray(cfg.ach)?[...new Set(cfg.ach.filter(k=>typeof k==='string'))].slice(0,30):[];
+  cfg.ach=Array.isArray(cfg.ach)?[...new Set(cfg.ach.filter(k=>typeof k==='string'))].slice(0,100):[];
 }
 const ownKey=(k,id)=>`${k[0]}:${id}`;
 const isOwned=(k,item)=>item.price===0||cfg.own.includes(ownKey(k,item.id));
@@ -3377,7 +3377,7 @@ async function sync(user){
     const d=res&&res.exists?res.data:null;
     if(touched!==start)throw 0;
     if(d&&d.t>start){
-      card=d.card;slot=d.slot;best=level=d.best;hints=d.hints;got=d.got;wal=d.wal;Object.assign(cfg,d.cfg);ensureCosCfg();applyPalette();
+      const localAch=Array.isArray(cfg.ach)?cfg.ach:[];card=d.card;slot=d.slot;best=level=d.best;hints=d.hints;got=d.got;wal=d.wal;Object.assign(cfg,d.cfg);cfg.ach=[...new Set([...(Array.isArray(cfg.ach)?cfg.ach:[]),...localAch])];ensureCosCfg();applyPalette();
       touched=d.t;saveLocalQuiet();load();
     }
     cloudDoc={uid:user.uid,exists:!!(res&&res.exists)};
