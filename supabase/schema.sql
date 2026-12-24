@@ -674,3 +674,47 @@ language sql security definer set search_path = public as $$
     and d.host_time is null and d.created_at > now() - interval '15 minutes'
 $$;
 grant execute on function public.my_accepted_challenges() to authenticated;
+
+-- Etapa 1 da 1.5 (24/12/2026): blindagem do servidor.
+-- O cliente calcula, mas o banco confere plausibilidade e apara excessos:
+-- adulterar valores no navegador não infla ranking nem saldo.
+create or replace function public.sanitize_rush()
+returns trigger language plpgsql as $$
+begin
+  new.stages := least(greatest(new.stages,0),60);
+  new.best_combo := least(greatest(new.best_combo,0),new.stages+1);
+  -- teto generoso por fase vencida (recorde real: ~1.800 pts/fase)
+  new.score := least(greatest(new.score,0), new.stages*5000);
+  return new;
+end $$;
+drop trigger if exists trg_sanitize_rush on public.rush_leaderboard;
+create trigger trg_sanitize_rush before insert or update on public.rush_leaderboard
+  for each row execute function public.sanitize_rush();
+
+create or replace function public.sanitize_leaderboard()
+returns trigger language plpgsql as $$
+begin
+  new.best := least(greatest(new.best,1),101);
+  new.stars := least(greatest(new.stars,0),300);
+  new.streak := least(greatest(new.streak,0),366);
+  return new;
+end $$;
+drop trigger if exists trg_sanitize_leaderboard on public.leaderboard;
+create trigger trg_sanitize_leaderboard before insert or update on public.leaderboard
+  for each row execute function public.sanitize_leaderboard();
+
+create or replace function public.sanitize_save()
+returns trigger language plpgsql as $$
+declare c numeric;
+begin
+  new.best := least(greatest(new.best,1),101);
+  new.hints := least(greatest(new.hints,0),999);
+  c := coalesce((new.wal->>'c')::numeric,0);
+  if c < 0 or c > 100000 then
+    new.wal := jsonb_set(new.wal,'{c}',to_jsonb(least(greatest(c,0),100000)));
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_sanitize_save on public.game_saves;
+create trigger trg_sanitize_save before insert or update on public.game_saves
+  for each row execute function public.sanitize_save();
