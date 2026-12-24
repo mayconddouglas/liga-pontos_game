@@ -1532,7 +1532,7 @@ function draw(){
   document.body.classList.toggle('calm',!cfg.anim);
   label('undo','↶','Desfazer');label('reset','↻','Reiniciar');label('hint','💡','Dica',rushMode?rushInv.h:hints,60);
   label('addt','⏱','+30s',rushMode?rushInv.t:wal.t,40);label('frz','❄','Congelar',rushMode?rushInv.f:wal.f,50);$('shop').textContent=`●${wal.c} +`;
-  if(noClock()){label('addt','☮','Sem tempo');label('frz','☮','Sem tempo')}
+  if(noClock()){label('addt','☮','Sem tempo');$('frz').style.display='none'}else{$('frz').style.display=''}
   const tog=(id,on)=>{const el=$(id);el.textContent=on?'SIM':'NÃO';el.className=`ctog ${on?'on':'off'}`};
   tog('mus',music);tog('sfx',sfx);
   $('mv-box').classList.toggle('muted',!music);
@@ -1704,7 +1704,7 @@ $('reset').onclick=()=>{
     aiOffered=true;
     setTimeout(()=>panel('🤖 Precisa de uma mão?','Percebi que essa fase tá pegando. Escolhe uma ajuda, por minha conta:',[
       ['💡 Dica grátis|revela o caminho de uma cor',()=>{hints++;save('lp-hints',hints);show('game');$('hint').click()},'d-easy'],
-      ['⏱ +30 segundos grátis|mais tempo no cronômetro',()=>{wal.t++;saveWal();show('game');$('addt').click()},'d-med'],
+      ...(noClock()?[]:[['⏱ +30 segundos grátis|mais tempo no cronômetro',()=>{wal.t++;saveWal();show('game');$('addt').click()},'d-med']]),
       ['Não, eu consigo! 💪',()=>show('game'),'d-sub']
     ],{ic:'🤖',duel:true}),350);
   }
