@@ -259,7 +259,7 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #cloud{font-size:.64rem;margin:0}
 #howto{display:none;margin:0;padding:12px 14px;background:#000;border:2px solid #9a9aff;color:#fff;font-size:.72rem;line-height:1.7}
 #home.novice #howto{display:block}
-#home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard,#home.novice #openfriends,#home.novice #bell,#home.novice #newsbtn,#home.novice #aboutlink{opacity:.35;filter:grayscale(1)}
+#home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard,#home.novice #openfriends,#home.novice #bell,#home.novice #aboutlink{opacity:.35;filter:grayscale(1)}
 
 
 
@@ -2844,7 +2844,7 @@ setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
 document.addEventListener('click',e=>{
   if(!$('home').classList.contains('novice')||$('home').hidden)return;
-  const locked=e.target.closest('#homerush,#openmap,#homeshop,#opencard,#openfriends,#homerank,#bell,#newsbtn,#authbtn,#aboutlink,.goal,.hud span');
+  const locked=e.target.closest('#homerush,#openmap,#homeshop,#opencard,#openfriends,#homerank,#bell,#aboutlink,.goal,.hud span');
   if(!locked)return;
   e.preventDefault();e.stopPropagation();
   challengeToast('🔒 Jogue sua primeira fase para desbloquear! Toque em ▶ JOGAR.');
