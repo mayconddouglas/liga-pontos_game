@@ -263,6 +263,10 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home.novice #openduel{grid-column:1/-1;height:64px}
 #home.novice .hud{justify-content:flex-end}
 #home.novice #openfriends{display:none}
+#bell{position:relative;background:#7a3c00;border-color:#ffd27f #3d1e00 #3d1e00 #ffd27f}
+#bell-badge{position:absolute;top:-8px;right:-8px;min-width:20px;padding:2px 4px;background:#e60000;color:#fff;border:2px solid #fff;font-style:normal;font-size:.62rem;line-height:1}
+#openfriends{position:relative}
+#friends-badge{position:absolute;top:-8px;right:-6px;min-width:20px;padding:2px 4px;background:#e60000;color:#fff;border:2px solid #fff;font-style:normal;font-size:.62rem;line-height:1}
 /* Início fixo em 100% da tela: sem rolagem, botões compactos em grade */
 #home{height:100dvh;overflow:hidden}
 #home .wrap{height:100dvh;max-height:100dvh;width:min(100%,380px);margin:0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;justify-content:space-between}
@@ -614,7 +618,7 @@ main nav button{height:62px}
 <div class="scr" id="home">
 <div class="floats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="wrap">
-<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="homerank" aria-label="Ranking">👑<small>Ranking</small></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
+<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button><button id="homerank" aria-label="Ranking">👑<small>Ranking</small></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
 <div class="title">LIGA<br>PONTOS</div>
 <div class="logo" aria-hidden="true"><i></i><s></s><i></i></div>
 <p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas.</p>
@@ -629,7 +633,7 @@ main nav button{height:62px}
 <div class="tiles">
 <button id="openmap"><em>🗺️</em>Fases</button><button id="openduel"><em>⚔️</em>Duelo</button>
 <button id="homeshop"><em>🛒</em>Loja</button><button id="opencard"><em>💾</em>Memory Card</button>
-<button id="openfriends"><em>👥</em>Amigos</button>
+<button id="openfriends"><em>👥</em>Amigos<em id="friends-badge" hidden></em></button>
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
@@ -2578,6 +2582,56 @@ async function coinGift(f){
   }catch(e){socErr(e)}
 }
 $('openfriends').onclick=openFriends;
+
+// ===== Notificações: sino com contador, pedidos e presentes =====
+async function refreshBell(){
+  const user=window.lpCloud&&window.lpCloud.currentUser;
+  const bb=$('bell-badge'),fb=$('friends-badge');
+  if(!user){bb.hidden=true;fb.hidden=true;return}
+  try{
+    const n=await window.lpCloud.notifications();
+    const total=n.total||0;
+    bb.textContent=total;bb.hidden=!total;
+    fb.textContent=total;fb.hidden=!total;
+  }catch(e){}
+}
+async function openNotifs(){
+  const user=window.lpCloud&&window.lpCloud.currentUser;
+  if(!user){
+    panel('Avisos 🔔','Entre com Google e crie seu @nick para receber pedidos de amizade e presentes de moedas aqui.',[
+      ['Entrar com Google|leva 10 segundos',()=>{const b=$('authbtn');if(b)b.click()},'d-easy'],
+      ['Agora não',()=>show('home'),'d-sub']
+    ],{ic:'🔔',duel:true});
+    return;
+  }
+  panel('Avisos 🔔','Carregando…',[],{ic:'🔔',duel:true});
+  try{
+    const n=await window.lpCloud.notifications();
+    const btns=[];
+    (n.pedidos||[]).forEach(nick=>{
+      btns.push([`💌 @${nick} quer ser seu amigo`,null,'d-head']);
+      btns.push([`Aceitar @${nick} 🤝`,async()=>{try{await window.lpCloud.friendRespond(nick,true);refreshBell();openNotifs()}catch(e){socErr(e)}},'d-easy']);
+      btns.push([`Recusar @${nick}`,async()=>{try{await window.lpCloud.friendRespond(nick,false);refreshBell();openNotifs()}catch(e){socErr(e)}},'d-hard']);
+    });
+    const gifts=n.presentes||[];
+    if(gifts.length){
+      const total=gifts.reduce((a,g)=>a+g.amount,0);
+      btns.push(['🎁 PRESENTES DE MOEDAS',null,'d-head']);
+      gifts.forEach(g=>btns.push([`@${g.de} mandou ●${g.amount}`,null,'d-head']));
+      btns.push([`Resgatar ●${total} moedas`,async()=>{
+        try{const c=await window.lpCloud.coinClaim();wal.c+=c.total;saveWal();dirty();refreshBell();
+          panel('Presente resgatado! 🎁',`●${c.total} moedas entraram na sua carteira. Saldo: ●${wal.c}.`,[['Voltar',openNotifs,'d-easy']],{ic:'🎁',duel:true});
+        }catch(e){socErr(e)}
+      },'d-med']);
+    }
+    btns.push(['Voltar',()=>{refreshBell();show('home')},'d-sub']);
+    panel('Avisos 🔔',(n.total?'':'Nenhuma notificação por aqui. Pedidos de amizade e presentes de moedas aparecem neste painel.'),btns,{ic:'🔔',duel:true});
+    refreshBell();
+  }catch(e){socErr(e)}
+}
+$('bell').onclick=openNotifs;
+setInterval(refreshBell,30000);
+setTimeout(refreshBell,1500);
 $('aboutlink').onclick=()=>panel('Liga Pontos','Versão 1.0 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
   ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']

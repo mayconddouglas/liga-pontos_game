@@ -426,6 +426,11 @@ const cloudApi = {
     if (error) throw error;
     return data;
   },
+  async notifications() {
+    const { data, error } = await requireClient().rpc('notifications');
+    if (error) throw error;
+    return data;
+  },
   async coinClaim() {
     const { data, error } = await requireClient().rpc('coin_claim');
     if (error) throw error;

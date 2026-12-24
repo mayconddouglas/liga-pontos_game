@@ -441,3 +441,19 @@ grant execute on function public.friend_list() to authenticated;
 grant execute on function public.friend_requests() to authenticated;
 grant execute on function public.coin_send(text, integer) to authenticated;
 grant execute on function public.coin_claim() to authenticated;
+
+-- Notificações: pedidos de amizade pendentes + presentes de moedas a resgatar
+create or replace function public.notifications() returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object(
+    'pedidos', coalesce((select jsonb_agg(p.nick order by f.created_at)
+      from public.friendships f join public.profiles p on p.user_id = f.requester
+      where f.addressee = auth.uid() and f.status = 'pending'), '[]'::jsonb),
+    'presentes', coalesce((select jsonb_agg(jsonb_build_object('de', p.nick, 'amount', g.amount) order by g.created_at)
+      from public.coin_gifts g left join public.profiles p on p.user_id = g.sender
+      where g.receiver = auth.uid() and not g.claimed), '[]'::jsonb),
+    'total', (select count(*) from public.friendships where addressee = auth.uid() and status = 'pending')
+           + (select count(*) from public.coin_gifts where receiver = auth.uid() and not claimed)
+  )
+$$;
+grant execute on function public.notifications() to authenticated;
