@@ -2532,9 +2532,9 @@ function odSpectate(){
     ov.style.cssText='position:fixed;inset:0;z-index:70;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
     ov.innerHTML='<b id="spectate-title" style="color:#ffe600;font-size:18px"></b><canvas id="spectate-cv" width="300" height="300" style="width:min(86vw,340px);border:3px solid #7fe8ff;border-radius:10px;background:#041528"></canvas><small id="spectate-info" style="color:#cfe8ff"></small><button id="spectate-close" style="background:#ffb300;color:#3a2400;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16px">Fechar</button>';
     document.body.append(ov);
-    ov.querySelector('#spectate-close').onclick=()=>{ov.hidden=true;clearInterval(ov._t)};
+    ov.querySelector('#spectate-close').onclick=()=>{ov.style.display='none';clearInterval(ov._t)};
   }
-  ov.hidden=false;
+  ov.style.display='flex';
   ov.querySelector('#spectate-title').textContent=`👁 ${odOpp()} jogando ao vivo`;
   const drawOpp=prog=>{
     const cv2=ov.querySelector('#spectate-cv'),g2=cv2.getContext('2d'),W=cv2.width;
@@ -2806,10 +2806,10 @@ function challengePopup(title,sub,acceptLabel,onAccept,onDecline){
   if(!ov){ov=document.createElement('div');ov.id='challenge-ov';document.body.append(ov)}
   ov.style.cssText='position:fixed;inset:0;z-index:90;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center';
   ov.innerHTML=`<div style="font-size:52px">⚔️</div><b style="color:#ffe600;font-size:22px">${title}</b><small style="color:#cfe8ff;font-size:15px;max-width:320px">${sub}</small><button id="ch-accept" style="background:#22c55e;color:#fff;border:0;border-radius:14px;padding:15px 30px;font-weight:800;font-size:18px">${acceptLabel}</button><button id="ch-decline" style="background:transparent;color:#cfe8ff;border:2px solid #7fe8ff;border-radius:14px;padding:11px 24px;font-weight:700">Agora não</button>`;
-  ov.hidden=false;
+  ov.style.display='flex';
   try{fx(NOTE(19),.25);fx(NOTE(24),.25,.15);buzz([60,60,60])}catch(e){}
-  ov.querySelector('#ch-accept').onclick=async()=>{ov.hidden=true;await onAccept()};
-  ov.querySelector('#ch-decline').onclick=async()=>{ov.hidden=true;if(onDecline)await onDecline()};
+  ov.querySelector('#ch-accept').onclick=async()=>{ov.style.display='none';await onAccept()};
+  ov.querySelector('#ch-decline').onclick=async()=>{ov.style.display='none';if(onDecline)await onDecline()};
 }
 async function pollChallenges(){
   if(!window.lpCloud||!window.lpCloud.currentUser||od&&duel&&duel.online)return;
@@ -2895,12 +2895,12 @@ const openNews=()=>{
       <button id="news-about" style="width:100%;margin-top:8px;background:transparent;color:#9fb4ff;border:0;font-size:12px;cursor:pointer">ℹ️ Sobre o jogo · Brazeo.AI · privacidade</button>
     </div>`;
     document.body.append(ov);
-    ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true});
-    ov.querySelector('#news-x').onclick=()=>{ov.hidden=true};
-    ov.querySelector('#news-ok').onclick=()=>{ov.hidden=true};
-    ov.querySelector('#news-about').onclick=()=>{ov.hidden=true;window.open('/privacidade.html','_blank')};
+    ov.addEventListener('click',e=>{if(e.target===ov)ov.style.display='none'});
+    ov.querySelector('#news-x').onclick=()=>{ov.style.display='none'};
+    ov.querySelector('#news-ok').onclick=()=>{ov.style.display='none'};
+    ov.querySelector('#news-about').onclick=()=>{ov.style.display='none';window.open('/privacidade.html','_blank')};
   }
-  ov.hidden=false;
+  ov.style.display='flex';
 };
 $('aboutlink').onclick=openNews;
 $('newsbtn').onclick=openNews;
