@@ -370,10 +370,10 @@ language sql security definer set search_path = public as $$
   select coalesce(jsonb_agg(x order by x->>'nick'), '[]'::jsonb) from (
     select jsonb_build_object(
       'nick', p.nick,
-      'fase', coalesce(gs.slot, 1),
-      'estrelas', coalesce(lb.stars, 0),
-      'conquistas', coalesce((select count(*) from jsonb_each(gs.got) as e(k, v) where v = 'true'::jsonb), 0),
-      'sequencia', coalesce(lb.streak, 0),
+      'fase', coalesce(gs.best, 1),
+      'estrelas', coalesce((select sum(v::int) from jsonb_each_text(gs.got) as e(k, v)), lb.stars, 0),
+      'conquistas', coalesce(case when jsonb_typeof(gs.cfg->'ach') = 'array' then jsonb_array_length(gs.cfg->'ach') end, 0),
+      'sequencia', coalesce(nullif((gs.cfg->>'str')::int, 0), lb.streak, 0),
       'corrida', coalesce(rl.score, 0)
     ) as x
     from public.friendships f
