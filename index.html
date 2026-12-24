@@ -3024,8 +3024,8 @@ async function pollChallenges(){
 setInterval(pollChallenges,5000);
 setTimeout(pollChallenges,3000);
 const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.presencePing)window.lpCloud.presencePing().catch(()=>{})};
-setInterval(presencePing,60000);
-setTimeout(presencePing,2000);
+setInterval(presencePing,15000);
+setTimeout(presencePing,800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)presencePing()});
 setTimeout(refreshBell,1500);
 setTimeout(()=>{
   try{
