@@ -2673,7 +2673,12 @@ function odStart(r,name){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
 const odOpp=()=>od.role?od.host:(od.guest||'aguardando…');
+let lobbyAutoRound=-1;
 function odLobby(){
+  // os dois na sala e ninguém jogou: direto pra contagem, sem tela intermediária
+  if(od.guest&&od.guestJoined!==false&&!od.meDone&&!od.oppDone&&lobbyAutoRound!==od.round){
+    lobbyAutoRound=od.round;odCountdown();return;
+  }
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
     panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Os dois jogam o MESMO tabuleiro, ao mesmo tempo, e o tempo fica lacrado até os dois terminarem.`,[
@@ -2690,7 +2695,9 @@ function odLobby(){
   odPoll=setInterval(async()=>{
     try{const st=await window.lpCloud.duelState(od.code,od.token);
       const changed=st.guest_name!==od.guest||st.round!==od.round||st.guest_joined!==od.guestJoined;
-      odSync(st);if(changed&&!duel)render();
+      odSync(st);
+      if(od.guest&&od.guestJoined!==false&&!od.meDone&&!od.oppDone&&lobbyAutoRound!==od.round){lobbyAutoRound=od.round;odStop();odCountdown();return}
+      if(changed&&!duel)render();
     }catch(e){}
   },2500);
 }
