@@ -970,7 +970,29 @@ const ACHS=[
   {id:'c1',ic:'🎨',name:'Estiloso',desc:'Compre 1 cosmético na loja',prize:35,max:1,val:()=>Math.min(1,cfg.own.length)},
   {id:'r5',ic:'⚡',name:'Velocista',desc:'Vença 5 fases numa Corrida',prize:40,max:5,val:()=>Math.min(5,rushBestSt)},
   {id:'r10',ic:'🚀',name:'Implacável',desc:'Vença 10 fases numa Corrida',prize:90,max:10,val:()=>Math.min(10,rushBestSt)},
-  {id:'rp1k',ic:'🏅',name:'Mil Pontos',desc:'Faça 1.000 pts na Corrida',prize:75,max:1000,val:()=>Math.min(1000,rushBestSc)}
+  {id:'rp1k',ic:'🏅',name:'Mil Pontos',desc:'Faça 1.000 pts na Corrida',prize:75,max:1000,val:()=>Math.min(1000,rushBestSc)},
+  // fáceis
+  {id:'f5',ic:'🌱',name:'Pegando o Jeito',desc:'Alcance a fase 5',prize:20,max:5,val:()=>Math.min(5,best)},
+  {id:'c100',ic:'🪙',name:'Primeiro Cofrinho',desc:'Junte 100 moedas',prize:25,max:100,val:()=>Math.min(100,wal.c)},
+  {id:'s3',ic:'✨',name:'Brilho Inicial',desc:'Junte 3 estrelas',prize:15,max:3,val:()=>Math.min(3,Object.values(got).reduce((a,n)=>a+n,0))},
+  {id:'r1',ic:'🏃',name:'Primeira Corrida',desc:'Vença 1 fase na Corrida',prize:20,max:1,val:()=>Math.min(1,rushBestSt)},
+  // moderadas
+  {id:'s50',ic:'🌠',name:'Constelação',desc:'Junte 50 estrelas',prize:90,max:50,val:()=>Math.min(50,Object.values(got).reduce((a,n)=>a+n,0))},
+  {id:'w4',ic:'🔥',name:'Domador de Chamas',desc:'Alcance a fase 81',prize:150,max:81,val:()=>Math.min(81,best)},
+  {id:'st14',ic:'📆',name:'Duas Semanas',desc:'Sequência de 14 dias',prize:200,max:14,val:()=>Math.min(14,Math.max(liveStreak(),cfg.bstr))},
+  {id:'d7',ic:'🗓️',name:'Cliente Fiel',desc:'Conclua 7 Fases do Dia',prize:100,max:7,val:()=>Math.min(7,cfg.dcnt)},
+  {id:'r15',ic:'💨',name:'Furacão',desc:'Vença 15 fases numa Corrida',prize:150,max:15,val:()=>Math.min(15,rushBestSt)},
+  {id:'rp10k',ic:'🥈',name:'Dez Mil!',desc:'Faça 10.000 pts na Corrida',prize:150,max:10000,val:()=>Math.min(10000,rushBestSc)},
+  {id:'c3',ic:'👗',name:'Guarda-Roupa',desc:'Tenha 3 cosméticos',prize:80,max:3,val:()=>Math.min(3,cfg.own.length)},
+  {id:'c500',ic:'💰',name:'Cofre Cheio',desc:'Junte 500 moedas',prize:100,max:500,val:()=>Math.min(500,wal.c)},
+  // muito complexas
+  {id:'end',ic:'🏁',name:'Zerou o Jogo!',desc:'Conclua a fase 100',prize:500,max:1,val:()=>got[100]?1:0},
+  {id:'s250',ic:'🌌',name:'Galáxia Inteira',desc:'Junte 250 estrelas',prize:400,max:250,val:()=>Math.min(250,Object.values(got).reduce((a,n)=>a+n,0))},
+  {id:'bossall',ic:'👹',name:'Terror dos Chefes',desc:'3★ em todos os 10 chefes',prize:500,max:10,val:()=>Math.min(10,[10,20,30,40,50,60,70,80,90,100].filter(k=>got[k]===3).length)},
+  {id:'st30',ic:'🏆',name:'Um Mês Inteiro',desc:'Sequência de 30 dias',prize:500,max:30,val:()=>Math.min(30,Math.max(liveStreak(),cfg.bstr))},
+  {id:'d30',ic:'🎖️',name:'Veterano Diário',desc:'Conclua 30 Fases do Dia',prize:300,max:30,val:()=>Math.min(30,cfg.dcnt)},
+  {id:'r25',ic:'☄️',name:'Meteoro',desc:'Vença 25 fases numa Corrida',prize:400,max:25,val:()=>Math.min(25,rushBestSt)},
+  {id:'rp50k',ic:'🥇',name:'Cinquenta Mil!',desc:'Faça 50.000 pts na Corrida',prize:500,max:50000,val:()=>Math.min(50000,rushBestSc)}
 ];
 let toastTimer,toastQ=[];
 function showToast(ic,tit,sub){
