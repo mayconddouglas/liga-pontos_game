@@ -3014,10 +3014,27 @@ setTimeout(()=>{
     if(md<1224||md>1226)return;
     if(localStorage.getItem('lp-xmas-2026'))return;
     if(!hasProgress())return;
-    panel('🎄 Feliz Natal!','A Brazeo.AI te deixou um presente de Natal: +200● moedas para gastar na loja. Obrigado por jogar Liga Pontos!',[
-      ['🎁 Resgatar +200●',()=>{localStorage.setItem('lp-xmas-2026','1');wal.c+=200;saveWal();auto();draw();show('home');challengeToast('🎁 +200● moedas de Natal na carteira!')},'d-easy'],
-      ['Depois',()=>show('home'),'d-sub']
-    ],{ic:'🎅',duel:true});
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,rgba(18,35,61,.96),rgba(5,7,15,.97) 70%);overflow:hidden;padding:20px';
+    let snow='';
+    for(let i=0;i<42;i++){const s=(Math.random()*7+4).toFixed(0);snow+=`<span style="position:absolute;top:-4%;left:${(Math.random()*100).toFixed(1)}%;font-size:${s}px;color:#dbeafe;opacity:${(.35+Math.random()*.6).toFixed(2)};animation:lpSnow ${(6+Math.random()*7).toFixed(1)}s linear ${(Math.random()*6).toFixed(1)}s infinite">❄</span>`}
+    ov.innerHTML=`<style>@keyframes lpSnow{to{transform:translateY(112vh) rotate(320deg)}}@keyframes lpGlow{0%,100%{box-shadow:0 0 34px rgba(201,162,39,.35)}50%{box-shadow:0 0 58px rgba(201,162,39,.65)}}</style>${snow}
+    <div style="position:relative;max-width:380px;width:100%;background:linear-gradient(180deg,#101c33,#0b1220);border:1px solid #c9a227;border-radius:24px;padding:36px 30px 30px;text-align:center;animation:lpGlow 2.6s ease-in-out infinite;font-family:Georgia,serif">
+      <div style="color:#c9a227;font-size:11px;letter-spacing:4px">BRAZEO.AI APRESENTA</div>
+      <div style="font-size:52px;margin:14px 0 2px">🎅</div>
+      <h2 style="color:#fff;font-size:32px;margin:4px 0 2px;font-weight:600">Feliz Natal</h2>
+      <div style="color:#93c5fd;letter-spacing:6px;font-size:14px">❄ ❄ ❄</div>
+      <p style="color:#cbd5e1;font-size:16px;line-height:1.65;margin:18px 0">Que a sua noite seja de paz, família<br>e boas partidas no <b style="color:#ffe600">Liga Pontos</b>.</p>
+      <div style="border:1px dashed #c9a227;border-radius:16px;padding:16px;background:rgba(18,35,61,.65)">
+        <div style="color:#c9a227;font-size:11px;letter-spacing:3px">PRESENTE DE NATAL</div>
+        <div style="color:#fff;font-size:27px;margin-top:5px">🎁 +200 moedas</div>
+      </div>
+      <button id="xmas-claim" style="width:100%;margin-top:22px;background:linear-gradient(180deg,#e7c65a,#c9a227);color:#0b1220;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer;font-family:Georgia,serif">Resgatar presente</button>
+      <button id="xmas-later" style="width:100%;margin-top:10px;background:transparent;color:#94a3b8;border:0;padding:9px;font-size:14px;cursor:pointer;font-family:Georgia,serif">Depois</button>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#xmas-claim').onclick=()=>{localStorage.setItem('lp-xmas-2026','1');wal.c+=200;saveWal();auto();draw();ov.remove();challengeToast('🎁 +200● moedas de Natal na carteira!')};
+    ov.querySelector('#xmas-later').onclick=()=>ov.remove();
   }catch(e){}
 },1800);
 setTimeout(()=>{
