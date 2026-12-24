@@ -424,8 +424,8 @@ const cloudApi = {
     if (error) throw error;
     return data;
   },
-  track: async (event: string) => { try { await sb.rpc('track_event', { p_event: event }); } catch {} },
-    presencePing() {
+  track: async (event: string) => { try { await requireClient().rpc('track_event', { p_event: event }); } catch {} },
+  async presencePing() {
     const { data, error } = await requireClient().rpc('presence_ping');
     if (error) throw error;
     return data;
