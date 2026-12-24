@@ -1181,7 +1181,7 @@ function generate(){
   }
 }
 let goldStar=-1,goldBonus=0,variant=0,rushChest=-1;
-function load(keepClock=false){
+function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
   if(!duel&&!dailyMode&&!rushMode)variant=Math.random()*16|0;
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
@@ -1437,7 +1437,8 @@ function render(){
   });
   // paredes temáticas por cima das células, mas antes dos pinos
   walls.forEach(k=>{const[a,b]=k.split('-').map(Number);drawWall(a,b,s,wi,T,now)});
-  if(hintCell>=0){const[hx,hy]=xy(hintCell);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.65+.35*Math.sin(now/140);g.strokeRect(hx-s*.42,hy-s*.42,s*.84,s*.84);g.restore()}
+  hintCells.forEach((hc,hi)=>{const[hx,hy]=xy(hc);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.55+.45*Math.sin(now/140+hi);g.strokeRect(hx-s*.42,hy-s*.42,s*.84,s*.84);
+    g.fillStyle='#ffe600';g.font=`900 ${s*.42}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(hi+1,hx,hy);g.restore()});
   arrows.forEach(k=>{const[a,b]=k.split('>').map(Number);const[x1,y1]=xy(a),[x2,y2]=xy(b);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
     g.save();g.fillStyle='#ffd54f';g.strokeStyle='#7a4d00';g.lineWidth=1.5;g.beginPath();
     g.moveTo(mx+dx*s*.20,my+dy*s*.20);g.lineTo(mx-dy*s*.13-dx*s*.10,my-dx*s*.13-dy*s*.10);g.lineTo(mx+dy*s*.13-dx*s*.10,my+dx*s*.13-dy*s*.10);
@@ -1684,7 +1685,7 @@ cv.onpointerup=()=>{
   hist.push(paths.map(q=>[...q]));paths[o]=keep;fx(200,.1);check();
 };
 cv.onpointercancel=()=>{drag=-1;press=null};
-let aiResets=0,aiLevel=-1,aiOffered=false,hintCell=-1,hintColor=-1;
+let aiResets=0,aiLevel=-1,aiOffered=false,hintCell=-1,hintColor=-1,hintCells=[];
 $('reset').onclick=()=>{
   if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
   if(aiLevel!==level){aiLevel=level;aiResets=0;aiOffered=false}
@@ -1721,11 +1722,12 @@ $('hint').onclick=()=>{
     const cur=paths[i].length?paths[i][paths[i].length-1]:sol[i][0];
     const idx=sol[i].indexOf(cur);
     hintCell=idx>=0&&idx<sol[i].length-1?sol[i][idx+1]:sol[i][1];
+    hintCells=sol[i].slice(Math.max(0,idx+1),Math.max(0,idx+1)+3);
     if(!rushMode){hints--;save('lp-hints',hints)}used=true;started=true;auto();draw();
-    $('msg').textContent=`💡 Próximo passo da cor ${i+1}: a casa piscando. Toque em Dica de novo para revelar o caminho inteiro.`;
+    $('msg').textContent=`💡 Cor ${i+1}: siga as casas piscando na ordem 1 → 2 → 3. Toque em Dica de novo para o caminho inteiro.`;
     return;
   }
-  hintColor=-1;hintCell=-1;
+  hintColor=-1;hintCell=-1;hintCells=[];
   hist.push(paths.map(p=>[...p]));if(!rushMode){hints--;save('lp-hints',hints)}used=true;started=true;auto();
   // remove apenas linhas que realmente cruzam o caminho da dica
   const usedCells=new Set(sol[i]);
