@@ -7,6 +7,7 @@
 <meta name="description" content="Puzzle arcade retrô: ligue os pontos da mesma cor sem cruzar as linhas e preencha todas as casas. Campanha, fase do dia, corrida pelo ranking e duelo justo para dois jogadores.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Liga Pontos">
 <meta property="og:title" content="Liga Pontos — ligue os pontos, preencha tudo">
@@ -2963,6 +2964,14 @@ const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lp
 setInterval(presencePing,60000);
 setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+try{
+  const hoje=new Date().toISOString().slice(0,10);
+  if(localStorage.getItem('lp-open-day')!==hoje){
+    localStorage.setItem('lp-open-day',hoje);
+    setTimeout(()=>{if(window.lpCloud&&window.lpCloud.track)window.lpCloud.track('open_day')},2500);
+  }
+}catch(e){}
 document.addEventListener('click',e=>{
   if(!$('home').classList.contains('novice')||$('home').hidden)return;
   const locked=e.target.closest('#homerush,#openmap,#homeshop,#opencard,#openfriends,#homerank,#bell,#aboutlink,.goal,.hud span');

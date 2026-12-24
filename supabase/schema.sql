@@ -761,3 +761,23 @@ begin
   end if;
   return new;
 end $$;
+
+-- Etapa 3 da 1.5: medição mínima e anônima (sem dado pessoal).
+create table if not exists public.analytics_events (
+  id bigint generated always as identity primary key,
+  event text not null check (event in ('open_day','daily_done','rush_done','duel_done')),
+  day date not null default current_date,
+  created_at timestamptz not null default now()
+);
+alter table public.analytics_events enable row level security;
+revoke all on public.analytics_events from anon, authenticated;
+create or replace function public.track_event(p_event text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_event not in ('open_day','daily_done','rush_done','duel_done') then
+    raise exception 'evento inválido';
+  end if;
+  insert into public.analytics_events (event) values (p_event);
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.track_event(text) to anon, authenticated;
