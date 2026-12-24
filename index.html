@@ -618,7 +618,7 @@ main nav button{height:62px}
 <div class="scr" id="home">
 <div class="floats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="wrap">
-<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button><button id="homerank" aria-label="Ranking">👑<small>Ranking</small></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
+<div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="newsbtn" aria-label="Novidades" style="position:relative">📰<small>News</small><em id="news-badge" style="position:absolute;top:-9px;right:-9px;background:#e60000;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px 6px;font-style:normal;font-size:.55rem;font-weight:800">NEW</em></button><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button><button id="homerank" aria-label="Ranking">👑<small>Ranking</small></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
 <div class="title">LIGA<br>PONTOS</div>
 <div class="logo" aria-hidden="true"><i></i><s></s><i></i></div>
 <p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas.</p>
@@ -2856,7 +2856,18 @@ const CHANGELOG=[
   ],{ic:'ℹ️',duel:true}),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']
 ];
-$('aboutlink').onclick=()=>panel('Novidades 🆕','Você está jogando a versão 1.0.1 (beta) do Liga Pontos.',CHANGELOG,{ic:'🆕',duel:true});
+const openNews=()=>{
+  try{localStorage.setItem('lp-seen-version','1.0.1')}catch(e){}
+  const nb=$('news-badge');if(nb)nb.hidden=true;
+  panel('Novidades 🆕','Você está jogando a versão 1.0.1 (beta) do Liga Pontos.',CHANGELOG,{ic:'🆕',duel:true});
+};
+$('aboutlink').onclick=openNews;
+$('newsbtn').onclick=openNews;
+try{
+  if(localStorage.getItem('lp-seen-version')!=='1.0.1'&&hasProgress())
+    setTimeout(()=>{if(!$('home').hidden)openNews()},1200);
+  else{const nb=$('news-badge');if(nb)nb.hidden=true}
+}catch(e){}
 
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;
