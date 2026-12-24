@@ -259,10 +259,10 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #cloud{font-size:.64rem;margin:0}
 #howto{display:none;margin:0;padding:12px 14px;background:#000;border:2px solid #9a9aff;color:#fff;font-size:.72rem;line-height:1.7}
 #home.novice #howto{display:block}
-#home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard{display:none}
-#home.novice #openduel{grid-column:1/-1;height:64px}
-#home.novice .hud{justify-content:flex-end}
-#home.novice #openfriends,#home.novice #bell{display:none}
+#home.novice .goal,#home.novice #homerush,#home.novice .hud span,#home.novice #homerank,#home.novice #authbtn,#home.novice #cloud,#home.novice #openmap,#home.novice #homeshop,#home.novice #opencard,#home.novice #openfriends,#home.novice #bell,#home.novice #newsbtn,#home.novice #aboutlink{opacity:.35;filter:grayscale(1)}
+
+
+
 #bell{position:relative;background:#7a3c00;border-color:#ffd27f #3d1e00 #3d1e00 #ffd27f}
 #bell-badge{position:absolute;top:-8px;right:-8px;min-width:20px;padding:2px 4px;background:#e60000;color:#fff;border:2px solid #fff;font-style:normal;font-size:.62rem;line-height:1}
 #openfriends{position:relative}
@@ -289,16 +289,11 @@ body.rush canvas#c{box-shadow:0 0 0 4px #000,0 0 34px #ff9d0088}
 #home .tiles em{font-size:1.3rem;margin-bottom:3px}
 #home #openfriends{grid-column:auto;height:64px;background:#0f766e;border-color:#5eead4 #042f2e #042f2e #5eead4}
 #home #openfriends em{display:block;margin:0 0 3px;font-size:1.3rem}
-#home.novice #openduel{grid-column:1/-1;height:60px}
+
 #home #authbtn{padding:8px;font-size:.64rem}
 #home #cloud{font-size:.58rem;min-height:.8em}
 #aboutlink{background:none;border:none;box-shadow:none;color:var(--mute);font-size:.56rem;padding:2px;letter-spacing:1px}
-#home.novice #aboutlink{display:none}
-#home.novice .wrap{justify-content:center;gap:16px}
-#home.novice .title{font-size:2.6rem}
-#home.novice #play{height:76px;font-size:1.25rem}
-#home.novice .tiles{margin-top:2px}
-#home.novice #newsbtn{display:none}
+#home.novice #howto{font-size:.62rem;margin:0}
 #home #howto{padding:9px 12px;font-size:.66rem;line-height:1.55}
 /* Tela de jogo fixa e centralizada: tudo cabe em 100% sem cortar nem sobrar */
 body{height:100dvh;overflow:hidden}
@@ -2847,6 +2842,14 @@ const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lp
 setInterval(presencePing,60000);
 setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
+document.addEventListener('click',e=>{
+  if(!$('home').classList.contains('novice')||$('home').hidden)return;
+  const locked=e.target.closest('#homerush,#openmap,#homeshop,#opencard,#openfriends,#homerank,#bell,#newsbtn,#authbtn,#aboutlink,.goal,.hud span');
+  if(!locked)return;
+  e.preventDefault();e.stopPropagation();
+  challengeToast('🔒 Jogue sua primeira fase para desbloquear! Toque em ▶ JOGAR.');
+  try{buzz(40)}catch(err){}
+},true);
 const CHANGELOG=[
   ['🆕 Versão 1.0.1 (beta) — o que tem de novo',null,'d-head'],
   ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null,'news-row'],
