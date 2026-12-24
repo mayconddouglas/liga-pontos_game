@@ -2626,11 +2626,11 @@ function askText(title,desc,placeholder,initial,cb){
     ['Voltar',openDuel,'d-sub']
   ],{ic:'✏️',duel:true});
   setTimeout(()=>{
-    const box=document.querySelector('#panel .pbox')||document.body;
+    const box=$('db');
     const inp=document.createElement('input');
     inp.id='ask-input';inp.placeholder=placeholder;inp.value=initial||'';inp.maxLength=24;
     inp.style.cssText='width:100%;box-sizing:border-box;margin:10px 0;padding:13px;border-radius:12px;border:2px solid #3b3bd6;background:#0b0b2e;color:#fff;font-size:17px;text-align:center';
-    box.insertBefore(inp,box.children[2]||null);inp.focus();
+    box.insertBefore(inp,box.firstChild);inp.focus();
   },60);
 }
 const odName=(cb)=>{
