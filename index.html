@@ -641,6 +641,7 @@ main nav button{height:62px}
 </div>
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
+<button id="installhome" hidden style="background:#14532d;color:#bbf7d0">⬇️ Instalar o jogo no celular</button>
 <button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.0.1.1 (beta) · 🆕 novidades</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
@@ -751,6 +752,11 @@ main nav button{height:62px}
 </div>
 <div class="crow"><div class="clabel"><b>Animações</b><small>Partículas, brilho e pulo</small></div><button id="anim" class="ctog"></button></div>
 <div class="crow"><div class="clabel"><b>Modo daltônico</b><small>Símbolos junto aos números</small></div><button id="blind" class="ctog"></button></div>
+</section>
+<section class="ccard" id="install-card" hidden>
+<div class="ctit">⬇️ INSTALAR O JOGO</div>
+<p class="cdesc">Salve o Liga Pontos na tela inicial do celular: abre igual app, em tela cheia e funciona sem internet.</p>
+<button id="installbtn" style="width:100%;background:#22c55e;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;cursor:pointer">⬇️ Instalar o jogo</button>
 </section>
 <section class="ccard">
 <div class="ctit">ℹ️ SOBRE</div>
@@ -2965,6 +2971,28 @@ setInterval(presencePing,60000);
 setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstall=e;
+  const c=$('install-card');if(c)c.hidden=false;
+  const b=$('installhome');if(b)b.hidden=false;
+});
+addEventListener('appinstalled',()=>{
+  deferredInstall=null;
+  const c=$('install-card');if(c)c.hidden=true;
+  const b=$('installhome');if(b)b.hidden=true;
+  challengeToast('🎉 Liga Pontos instalado! Procure o ícone na tela inicial.');
+});
+const doInstall=async()=>{
+  if(!deferredInstall){challengeToast('No menu ⋮ do navegador, toque em "Instalar app".');return}
+  deferredInstall.prompt();
+  try{await deferredInstall.userChoice}catch(e){}
+  deferredInstall=null;
+  const c=$('install-card');if(c)c.hidden=true;
+  const b=$('installhome');if(b)b.hidden=true;
+};
+$('installbtn').onclick=doInstall;
+$('installhome').onclick=doInstall;
 try{
   const hoje=new Date().toISOString().slice(0,10);
   if(localStorage.getItem('lp-open-day')!==hoje){
