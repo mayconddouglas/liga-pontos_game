@@ -549,6 +549,11 @@ main nav button{height:62px}
 .rrow{background:#121242;border:2px solid #3b3bd6;padding:8px 10px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;box-shadow:2px 2px 0 #000}
 .rrow.me{background:#0c2a2e;border-color:#00e5ff}
 .rrow.top1{border-color:#ffe600;background:#261f08}
+@keyframes bannerGlow{0%,100%{box-shadow:2px 2px 0 #000,0 0 8px rgba(255,230,0,.25)}50%{box-shadow:2px 2px 0 #000,0 0 20px rgba(255,230,0,.75)}}
+@keyframes bannerShine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.rrow.t-mestre{border-color:#a855f7;animation:bannerGlow 2.4s ease-in-out infinite}
+.rrow.t-soberano{border-color:#c9a227;background:linear-gradient(110deg,#1a1408,#3a2c08,#1a1408);background-size:220% 100%;animation:bannerShine 3.2s ease-in-out infinite,bannerGlow 2.4s ease-in-out infinite}
+.rrow.t-lenda{border-color:#ffe600;background:linear-gradient(110deg,#261f08,#5a4300,#261f08,#3a2c08);background-size:260% 100%;animation:bannerShine 2.2s ease-in-out infinite,bannerGlow 1.6s ease-in-out infinite}
 .rpos{font-size:.76rem;color:#ffe600;text-align:center}
 .rinfo{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
 .rinfo b{font-size:.58rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1989,7 +1994,8 @@ function renderRankList(){
     rows.forEach((row,idx)=>{
       const el=document.createElement('div');
       const isMe=rSrc==='global'&&me&&row.userId===me;
-      el.className=`rrow${isMe?' me':''}${idx===0?' top1':''}`;
+      const tCls=row.score>=50000?' t-lenda':row.score>=35000?' t-soberano':row.score>=20000?' t-mestre':'';
+      el.className=`rrow${isMe?' me':''}${idx===0?' top1':''}${tCls}`;
       const pos=document.createElement('div');pos.className='rpos';
       pos.textContent=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
       const infoEl=document.createElement('div');infoEl.className='rinfo';
