@@ -436,6 +436,19 @@ const cloudApi = {
     if (error) throw error;
     return data;
   },
+  async duelChallenge(nick: string, base: number) {
+    const { data, error } = await requireClient().rpc('duel_challenge', {
+      p_nick: nick,
+      p_base: base,
+    });
+    if (error) throw error;
+    return data;
+  },
+  async duelAccept(code: string) {
+    const { data, error } = await requireClient().rpc('duel_accept', { p_code: code });
+    if (error) throw error;
+    return data;
+  },
   async duelRematch(code: string, token: string) {
     const { data, error } = await requireClient().rpc('duel_rematch', {
       p_code: code,

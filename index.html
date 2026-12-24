@@ -2418,7 +2418,7 @@ const odOpp=()=>od.role?od.host:(od.guest||'aguardando…');
 function odLobby(){
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
-    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Cada um joga o seu tabuleiro (mesma dificuldade, desenho diferente) e o tempo fica lacrado até os dois terminarem.`,[
+    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Cada um joga o seu tabuleiro (mesma dificuldade, desenho diferente) e o tempo fica lacrado até os dois terminarem.`,[
       ['▶ Jogar minha vez|seu tabuleiro exclusivo te espera',odPlay,'d-easy'],
       ['📤 Compartilhar desafio|manda o link para a outra pessoa',async()=>{
         const txt=`⚔️ Te desafio no Liga Pontos! Entra aí: ${link} (código ${od.code})`;
@@ -2431,13 +2431,13 @@ function odLobby(){
   render();odStop();
   odPoll=setInterval(async()=>{
     try{const st=await window.lpCloud.duelState(od.code,od.token);
-      const changed=st.guest_name!==od.guest||st.round!==od.round;
+      const changed=st.guest_name!==od.guest||st.round!==od.round||st.guest_joined!==od.guestJoined;
       odSync(st);if(changed&&!duel)render();
     }catch(e){}
   },2500);
 }
 function odSync(st){
-  od.lvl=st.lvl;od.round=st.round;od.seed=st.my_seed;od.host=st.host_name;od.guest=st.guest_name;
+  od.lvl=st.lvl;od.round=st.round;od.seed=st.my_seed;od.host=st.host_name;od.guest=st.guest_name;od.guestJoined=st.guest_joined;
   od.hs=st.host_score;od.gs=st.guest_score;od.meDone=st.me_done;od.oppDone=st.opp_done;
 }
 function odPlay(){
@@ -2568,10 +2568,23 @@ function friendAnswer(n){
 function friendProfile(f){
   const semProgresso=!f.estrelas&&!f.conquistas&&f.fase<=1;
   panel('@'+f.nick,semProgresso?`@${f.nick} ainda não tem progresso sincronizado na nuvem. Quando ele(a) jogar logado com Google, fase, estrelas e conquistas aparecem aqui.`:`Fase ${f.fase} · ★ ${f.estrelas} estrelas · 🏅 ${f.conquistas}/15 conquistas · 🔥 ${f.sequencia} dias de sequência · ⚡ melhor corrida: ${f.corrida} pontos.`,[
-    ['⚔️ Desafiar para duelo|cria a sala e você manda o link',()=>odDoCreate(myNick,9),'d-easy'],
+    ['⚔️ Desafiar para duelo|cai como aviso no sino dele(a)',()=>challengeFriend(f),'d-easy'],
     ['🎁 Enviar moedas|presente da sua carteira (máx. 100/dia)',()=>coinGift(f),'d-med'],
     ['Voltar',openFriends,'d-sub']
   ],{ic:'👥',duel:true});
+}
+function challengeFriend(f){
+  panel(`Desafiar @${f.nick}`,'Escolha a dificuldade. O desafio aparece no sino de avisos dele(a) — sem precisar mandar link.',[
+    ['Fácil · 4×4|partida rapidinha',()=>doChallenge(f,1),'d-easy'],
+    ['Médio · 6×6|o clássico',()=>doChallenge(f,9),'d-med'],
+    ['Difícil · 9×9|só para os bravos',()=>doChallenge(f,21),'d-hard'],
+    ['Voltar',()=>friendProfile(f),'d-sub']
+  ],{ic:'⚔️',duel:true});
+}
+async function doChallenge(f,base){
+  panel('Enviando desafio…','Um instante.',[],{ic:'⚔️',duel:true});
+  try{const r=await window.lpCloud.duelChallenge(f.nick,base);odStart(r,myNick);odLobby()}
+  catch(e){socErr(e)}
 }
 async function coinGift(f){
   const v=prompt(`Quantas moedas para @${f.nick}? Você tem ●${wal.c} (máx. 100 por dia):`,'50');
@@ -2617,6 +2630,14 @@ async function openNotifs(){
       btns.push([`Aceitar @${nick} 🤝`,async()=>{try{await window.lpCloud.friendRespond(nick,true);refreshBell();openNotifs()}catch(e){socErr(e)}},'d-easy']);
       btns.push([`Recusar @${nick}`,async()=>{try{await window.lpCloud.friendRespond(nick,false);refreshBell();openNotifs()}catch(e){socErr(e)}},'d-hard']);
     });
+    (n.desafios||[]).forEach(d=>{
+      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 9×9':'Médio 6×6';
+      btns.push([`⚔️ @${d.de} te desafiou para um duelo ${dif}`,null,'d-head']);
+      btns.push([`Aceitar desafio de @${d.de}`,async()=>{
+        try{const r=await window.lpCloud.duelAccept(d.code);odStart(r,myNick||r.guest_name);refreshBell();odLobby()}
+        catch(e){socErr(e)}
+      },'d-easy']);
+    });
     const gifts=n.presentes||[];
     if(gifts.length){
       const total=gifts.reduce((a,g)=>a+g.amount,0);
@@ -2629,7 +2650,7 @@ async function openNotifs(){
       },'d-med']);
     }
     btns.push(['Voltar',()=>{refreshBell();show('home')},'d-sub']);
-    panel('Avisos 🔔',(n.total?'':'Nenhuma notificação por aqui. Pedidos de amizade e presentes de moedas aparecem neste painel.'),btns,{ic:'🔔',duel:true});
+    panel('Avisos 🔔',(n.total?'':'Nenhuma notificação por aqui. Pedidos de amizade, desafios de duelo e presentes de moedas aparecem neste painel.'),btns,{ic:'🔔',duel:true});
     refreshBell();
   }catch(e){socErr(e)}
 }

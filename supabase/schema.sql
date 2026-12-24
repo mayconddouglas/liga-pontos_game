@@ -187,6 +187,7 @@ begin
     'code', r.code, 'role', me, 'lvl', r.lvl, 'base', r.base, 'round', r.round,
     'my_seed', case when me = 0 then r.host_seed else r.guest_seed end,
     'host_name', r.host_name, 'guest_name', r.guest_name,
+    'guest_joined', r.guest_token is not null,
     'host_score', r.host_score, 'guest_score', r.guest_score,
     'me_done', case when me = 0 then r.host_time is not null else r.guest_time is not null end,
     'opp_done', case when me = 0 then r.guest_time is not null else r.host_time is not null end,
@@ -456,4 +457,73 @@ language sql security definer set search_path = public as $$
            + (select count(*) from public.coin_gifts where receiver = auth.uid() and not claimed)
   )
 $$;
+grant execute on function public.notifications() to authenticated;
+
+-- Desafio direto: desafiar um amigo cai como notificação para ele aceitar
+alter table public.duel_rooms add column if not exists host_user uuid references auth.users(id) on delete set null;
+alter table public.duel_rooms add column if not exists guest_user uuid references auth.users(id) on delete set null;
+
+create or replace function public.duel_challenge(p_nick text, p_base integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.duel_rooms; t uuid; meu text;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  if p_base not in (1, 9, 21) then raise exception 'dificuldade inválida'; end if;
+  select nick into meu from public.profiles where user_id = auth.uid();
+  if meu is null then raise exception 'crie seu nick primeiro'; end if;
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then raise exception 'nick não encontrado'; end if;
+  if not exists (select 1 from public.friendships where status = 'accepted'
+                 and ((requester = auth.uid() and addressee = t) or (requester = t and addressee = auth.uid()))) then
+    raise exception 'só dá para desafiar amigos';
+  end if;
+  delete from public.duel_rooms where expires_at < now();
+  insert into public.duel_rooms (code, base, lvl, host_name, guest_name, host_token, host_seed, guest_seed, host_user, guest_user)
+  values (public.duel_new_code(), p_base, p_base + floor(random() * 4)::int,
+          meu, lower(trim(p_nick)), gen_random_uuid(),
+          floor(random() * 2147483647)::bigint, floor(random() * 2147483647)::bigint,
+          auth.uid(), t)
+  returning * into r;
+  return jsonb_build_object('code', r.code, 'token', r.host_token, 'role', 0,
+    'lvl', r.lvl, 'base', r.base, 'round', r.round, 'my_seed', r.host_seed,
+    'host_name', r.host_name, 'guest_name', r.guest_name);
+end $$;
+
+create or replace function public.duel_accept(p_code text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.duel_rooms;
+begin
+  if auth.uid() is null then raise exception 'faça login primeiro'; end if;
+  select * into r from public.duel_rooms
+   where code = upper(trim(p_code)) and guest_user = auth.uid() and expires_at > now() for update;
+  if not found then raise exception 'desafio não encontrado'; end if;
+  if r.guest_token is null then
+    update public.duel_rooms set guest_token = gen_random_uuid(), updated_at = now()
+     where code = r.code returning * into r;
+  end if;
+  return jsonb_build_object('code', r.code, 'token', r.guest_token, 'role', 1,
+    'lvl', r.lvl, 'base', r.base, 'round', r.round, 'my_seed', r.guest_seed,
+    'host_name', r.host_name, 'guest_name', r.guest_name);
+end $$;
+
+create or replace function public.notifications() returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object(
+    'pedidos', coalesce((select jsonb_agg(p.nick order by f.created_at)
+      from public.friendships f join public.profiles p on p.user_id = f.requester
+      where f.addressee = auth.uid() and f.status = 'pending'), '[]'::jsonb),
+    'presentes', coalesce((select jsonb_agg(jsonb_build_object('de', p.nick, 'amount', g.amount) order by g.created_at)
+      from public.coin_gifts g left join public.profiles p on p.user_id = g.sender
+      where g.receiver = auth.uid() and not g.claimed), '[]'::jsonb),
+    'desafios', coalesce((select jsonb_agg(jsonb_build_object('code', d.code, 'de', d.host_name, 'base', d.base) order by d.created_at)
+      from public.duel_rooms d
+      where d.guest_user = auth.uid() and d.guest_token is null and d.expires_at > now()), '[]'::jsonb),
+    'total', (select count(*) from public.friendships where addressee = auth.uid() and status = 'pending')
+           + (select count(*) from public.coin_gifts where receiver = auth.uid() and not claimed)
+           + (select count(*) from public.duel_rooms where guest_user = auth.uid() and guest_token is null and expires_at > now())
+  )
+$$;
+
+grant execute on function public.duel_challenge(text, integer) to authenticated;
+grant execute on function public.duel_accept(text) to authenticated;
 grant execute on function public.notifications() to authenticated;
