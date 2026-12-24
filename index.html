@@ -2662,14 +2662,34 @@ async function openFriends(){
       return;
     }
     const [friends,reqs]=await Promise.all([window.lpCloud.friendList(),window.lpCloud.friendRequests()]);
-    const btns=[];
-    (reqs||[]).forEach(n=>btns.push([`💌 @${n} quer ser seu amigo|toque para responder`,()=>friendAnswer(n),'d-med']));
-    if((friends||[]).length)btns.push(['SEUS AMIGOS',null,'d-head']);
-    (friends||[]).forEach(f=>btns.push([`${f.online?'🟢':'⚪'} @${f.nick}|${f.online?'online agora':vistoTxt(f.visto)} · fase ${f.fase} · ★${f.estrelas}`,()=>friendProfile(f),'d-easy']));
-    btns.push(['➕ Adicionar amigo|busque pelo @nick da pessoa',friendAdd,'d-med']);
-    btns.push(['Meu nick: @'+myNick+'|trocar exige 50.000 pts na Corrida',nickCreate,'d-sub']);
-    btns.push(['Voltar',()=>show('home'),'d-sub']);
-    panel('Amigos 👥',friends&&friends.length?`Você é @${myNick}. Toque num amigo para ver o perfil, desafiar ou enviar moedas.`:`Você é @${myNick}. Ainda sem amigos por aqui — adicione pelo @nick ou mande o seu para a pessoa te adicionar.`,btns,{ic:'👥',duel:true});
+    panel('Amigos 👥',`Você é @${myNick}`,[['Voltar',()=>show('home'),'d-sub']],{ic:'👥',duel:true});
+    const db=$('db');db.innerHTML='';
+    const mk=(tag,css,html)=>{const el=document.createElement(tag);el.style.cssText=css;if(html!=null)el.innerHTML=html;db.append(el);return el};
+    (reqs||[]).forEach(n=>{
+      const card=mk('div','background:#3a2a00;border:2px solid #ffb300;border-radius:12px;padding:10px 12px;text-align:left',
+        `<b style="color:#ffd54f;font-size:13px">💌 @${n} quer ser seu amigo</b>`);
+      const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:8px';
+      const ok=document.createElement('button');ok.textContent='✓ Aceitar';ok.style.cssText='flex:1;background:#22c55e;color:#fff;border:0;border-radius:9px;padding:9px;font-weight:800;cursor:pointer';
+      ok.onclick=async()=>{try{await window.lpCloud.friendRespond(n,true);refreshBell();openFriends()}catch(e){socErr(e)}};
+      const no=document.createElement('button');no.textContent='✕ Recusar';no.style.cssText='flex:1;background:transparent;color:#ffd54f;border:2px solid #ffb300;border-radius:9px;padding:9px;font-weight:700;cursor:pointer';
+      no.onclick=async()=>{try{await window.lpCloud.friendRespond(n,false);refreshBell();openFriends()}catch(e){socErr(e)}};
+      row.append(ok,no);card.append(row);
+    });
+    if((friends||[]).length)mk('div','text-align:left;color:#ffd54f;font-size:11px;letter-spacing:2px;margin-top:4px','SEUS AMIGOS');
+    else mk('div','color:#c9d4ff;font-size:13px;padding:6px 2px','Ainda sem amigos por aqui — adicione pelo @nick ou mande o seu para a pessoa te adicionar.');
+    (friends||[]).forEach(f=>{
+      const row=mk('button','display:flex;align-items:center;gap:11px;width:100%;background:#14143c;border:2px solid #2c2f6e;border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;box-shadow:none',
+        `<span style="position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-transform:uppercase">${f.nick[0]}<i style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid #14143c;background:${f.online?'#22c55e':'#6b7280'}"></i></span>
+         <span style="flex:1;min-width:0"><b style="color:#fff;font-size:14px">@${f.nick}</b><br><small style="color:#9fb4ff;font-size:11.5px">${f.online?'🟢 online agora':vistoTxt(f.visto)}</small></span>
+         <span style="text-align:right;color:#ffe600;font-size:12px;line-height:1.5">Fase ${f.fase}<br>★ ${f.estrelas}</span>`);
+      row.onclick=()=>friendProfile(f);
+    });
+    const add=mk('button','width:100%;background:#d98a00;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer','➕ Adicionar amigo');
+    add.onclick=friendAdd;
+    const nick=mk('button','width:100%;background:transparent;border:0;color:#9fb4ff;font-size:11.5px;cursor:pointer;padding:2px',`Meu nick: @${myNick} · trocar exige 50.000 pts na Corrida`);
+    nick.onclick=nickCreate;
+    const back=mk('button','width:100%;background:#25255a;color:#d6daff;border:0;border-radius:12px;padding:11px;font-weight:700;cursor:pointer','Voltar');
+    back.onclick=()=>show('home');
   }catch(e){socErr(e)}
 }
 async function nickCreate(){
