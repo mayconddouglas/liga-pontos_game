@@ -1687,6 +1687,9 @@ cv.onpointerup=()=>{
 };
 cv.onpointercancel=()=>{drag=-1;press=null};
 let aiResets=0,aiLevel=-1,aiOffered=false,hintCell=-1,hintColor=-1,hintCells=[];
+// títulos pelo recorde na Corrida pelo Ranking
+const TITLES=[[50000,'👑 Lenda'],[35000,'♛ Soberano'],[20000,'🧙 Mestre'],[10000,'⚔️ Veterano'],[5000,'🎮 Jogador'],[1000,'🌱 Aprendiz'],[1,'⭐ Iniciante'],[0,'🐣 Novato']];
+const titleOf=score=>(TITLES.find(t=>score>=t[0])||TITLES[TITLES.length-1])[1];
 $('reset').onclick=()=>{
   if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
   if(aiLevel!==level){aiLevel=level;aiResets=0;aiOffered=false}
@@ -1993,7 +1996,7 @@ function renderRankList(){
       const nm=document.createElement('b');nm.textContent=row.nick+(isMe?' (VOCÊ)':'');
       const sub=document.createElement('small');
       const cb=rSrc==='local'?row.combo:row.bestCombo;
-      sub.textContent=rSrc==='local'?`${row.stages} fase${row.stages===1?'':'s'} · ×${Math.max(1,cb||1)} · ${new Date(row.d).toLocaleDateString('pt-BR')}`:`${row.stages} fase${row.stages===1?'':'s'} · combo ×${Math.max(1,cb||1)}`;
+      sub.textContent=`${titleOf(row.score||0)} · ${row.stages} fase${row.stages===1?'':'s'} · combo ×${Math.max(1,cb||1)}`;
       infoEl.append(nm,sub);
       const pts=document.createElement('div');pts.className='rpts';
       const pb=document.createElement('b');pb.textContent=`${row.score} pts`;
