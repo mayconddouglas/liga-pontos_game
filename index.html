@@ -2921,10 +2921,12 @@ async function refreshBell(){
   const bb=$('bell-badge'),fb=$('friends-badge');
   if(!user){bb.hidden=true;fb.hidden=true;return}
   try{
-    const n=await window.lpCloud.notifications();
+    const [n,friends]=await Promise.all([window.lpCloud.notifications(),window.lpCloud.friendList().catch(()=>[])]);
     const total=n.total||0;
     bb.textContent=total;bb.hidden=!total;
-    fb.textContent=total;fb.hidden=!total;
+    const online=(friends||[]).filter(f=>f.online).length;
+    fb.textContent=online;fb.hidden=!online;
+    fb.style.background='#22c55e';
   }catch(e){}
 }
 async function openNotifs(){
@@ -2975,7 +2977,7 @@ async function openNotifs(){
   }catch(e){socErr(e)}
 }
 $('bell').onclick=openNotifs;
-setInterval(refreshBell,30000);
+setInterval(refreshBell,15000);
 const seenChallenges=new Set(),seenAccepted=new Set();
 function challengeToast(txt){
   let t=$('challenge-toast');
