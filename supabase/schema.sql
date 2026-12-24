@@ -781,3 +781,10 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 grant execute on function public.track_event(text) to anon, authenticated;
+
+-- Duelo online: mesmo tabuleiro para os dois (simultâneo e cego)
+create or replace function public.duel_same_board() returns trigger language plpgsql as $$
+begin new.guest_seed := new.host_seed; return new; end $$;
+drop trigger if exists duel_same_board_trg on public.duel_rooms;
+create trigger duel_same_board_trg before insert or update of host_seed, guest_seed on public.duel_rooms
+for each row execute function public.duel_same_board();
