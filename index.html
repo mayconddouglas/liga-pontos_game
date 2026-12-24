@@ -2678,7 +2678,7 @@ function odLobby(){
   },2500);
 }
 function odSync(st){
-  od.lvl=st.lvl;od.round=st.round;od.seed=st.my_seed;od.host=st.host_name;od.guest=st.guest_name;od.guestJoined=st.guest_joined;
+  od.lvl=st.lvl;od.round=st.round;od.seed=st.my_seed;od.host=st.host_name;od.guest=st.guest_name;od.guestJoined=st.guest_joined;odCheckRematch(st);
   od.hs=st.host_score;od.gs=st.guest_score;od.meDone=st.me_done;od.oppDone=st.opp_done;
 }
 let odProgTimer=null,odLastProg='';
@@ -2769,10 +2769,35 @@ function odResult(st){
       if(s2.both_done)odResult(s2);}catch(e){}
   },2500);
 }
+let rematchShownRound=-1;
 async function odRematch(){
-  panel('Preparando revanche…','Um instante.',[],{ic:'↻',duel:true});
-  try{const st=await window.lpCloud.duelRematch(od.code,od.token);odSync(st);odLobby()}
-  catch(e){odErr(e)}
+  const prevRound=od.round;
+  panel('↻ Revanche','Enviando pedido…',[],{ic:'↻',duel:true});
+  try{
+    const st=await window.lpCloud.duelRematch(od.code,od.token);odSync(st);
+    if(od.round!==prevRound){odLobby();return}
+    panel('⏳ Aguardando aceite','Pedido de revanche enviado! Quando o rival aceitar, vocês entram juntos no tabuleiro novo.',[
+      ['Cancelar',()=>{odStop();show('home')},'d-sub']
+    ],{ic:'↻',duel:true});
+    odStop();
+    odPoll=setInterval(async()=>{
+      try{
+        const s=await window.lpCloud.duelState(od.code,od.token);odSync(s);
+        if(od.round!==prevRound){odStop();challengeToast('⚔️ Revanche aceita! Bora!');odLobby()}
+        else if(s.rematch_by===-2){odStop();panel('Revanche recusada','O rival não quis revanche agora.',[['Voltar',()=>show('home'),'d-sub']],{ic:'↻',duel:true})}
+      }catch(e){}
+    },1500);
+  }catch(e){odErr(e)}
+}
+function odCheckRematch(st){
+  if(!od||st.rematch_by===null||st.rematch_by===undefined||st.rematch_by===od.role||st.rematch_by===-2)return;
+  if(rematchShownRound===st.round)return;
+  rematchShownRound=st.round;
+  try{buzz([120,60,120])}catch(e){}
+  panel('⚔️ Pedido de revanche!',`${od.role===0?od.guest:od.host} quer revanche! Aceita entrar juntos no tabuleiro novo?`,[
+    ['✅ Aceitar revanche',async()=>{try{const s=await window.lpCloud.duelRematch(od.code,od.token);odSync(s);odLobby()}catch(e){odErr(e)}},'d-easy'],
+    ['Recusar',async()=>{try{await window.lpCloud.duelRematchDecline(od.code,od.token)}catch(e){} show('home')},'d-sub']
+  ],{ic:'⚔️',duel:true});
 }
 function odQuit(){odStop();clearInterval(odProgTimer);const sb=$('spectate-btn');if(sb)sb.hidden=true;od=null;endDuel();level=best;load();show('home')}
 // link de desafio: ?duelo=CODIGO entra direto na sala

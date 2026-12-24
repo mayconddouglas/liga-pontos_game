@@ -192,7 +192,7 @@ begin
     'host_score', r.host_score, 'guest_score', r.guest_score,
     'me_done', case when me = 0 then r.host_time is not null else r.guest_time is not null end,
     'opp_done', case when me = 0 then r.guest_time is not null else r.host_time is not null end,
-    'both_done', done,
+    'both_done', done, 'rematch_by', r.rematch_by,
     -- resultado só é revelado quando os dois terminam (tempo lacrado)
     'host_time', case when done then r.host_time end,
     'guest_time', case when done then r.guest_time end,
