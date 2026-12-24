@@ -1108,13 +1108,26 @@ function generate(){
   const W=rushMode?rc.w:dailyMode?Math.min(4,2+(dailyHash(dailyKey+'w')%3)):(level<12?0:Math.min(Math.floor(N*N*.25),1+Math.floor((level-12)/2)));
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
 }
+let goldStar=-1,goldBonus=0;
 function load(keepClock=false){
-  generate();paths=sol.map(()=>[]);won=false;drag=-1;press=null;moves=0;last=-1;used=false;t0=Date.now();linked=0;hist=[];rings=[];sparks=[];
+  generate();
+  // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
+  goldStar=-1;goldBonus=0;
+  if(!duel&&level>3&&Math.random()<.35){
+    const ends=new Set(sol.flatMap(q=>[q[0],q[q.length-1]]));
+    const free=[];for(let c=0;c<N*N;c++)if(!rocks.has(c)&&!ends.has(c))free.push(c);
+    if(free.length){
+      goldStar=free[Math.random()*free.length|0];
+      const r=Math.random();
+      goldBonus=r<.05?100:r<.30?25+(Math.random()*16|0):10+(Math.random()*11|0);
+    }
+  }paths=sol.map(()=>[]);won=false;drag=-1;press=null;moves=0;last=-1;used=false;t0=Date.now();linked=0;hist=[];rings=[];sparks=[];
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
     $('msg').textContent=duel?`Jogador ${duel.turn+1}: seu tabuleiro é exclusivo — mesma dificuldade, desenho diferente.`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'Rejogando a Fase do Dia!':'📅 Fase do Dia: vença para manter sua sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':'Ligue as cores e preencha tudo.'));
   }
+  if(goldStar>=0&&!keepClock)$('msg').textContent+=` ⭐ Estrela dourada nesta fase: vença para coletar +${goldBonus}●!`;
   draw();
 }
 const endAt=c=>sol.findIndex(q=>q[0]===c||q[q.length-1]===c);
@@ -1262,6 +1275,14 @@ function render(){
   for(let i=1;i<N;i++){g.beginPath();g.moveTo(i*s,0);g.lineTo(i*s,w);g.moveTo(0,i*s);g.lineTo(w,i*s);g.stroke()}
   // pedras temáticas do mundo
   rocks.forEach(c=>drawRock(...xy(c),s,wi,T));
+  if(goldStar>=0){
+    const [gx,gy]=xy(goldStar),covered=paths.some(p=>p.includes(goldStar));
+    const pulse=cfg.anim?1+Math.sin(now/280)*.16:1;
+    g.save();g.globalAlpha=covered?.45:1;
+    g.shadowColor='#ffe600';g.shadowBlur=covered?0:16;
+    g.font=`${s*.62*pulse}px serif`;g.textAlign='center';g.textBaseline='middle';
+    g.fillText('⭐',gx,gy+1);g.restore();
+  }
   // tudo ligado mas com buracos: as casas vazias piscam
   if(!won&&sol.every((_,i)=>done(i))){
     const taken=new Set(paths.flat()),on=!cfg.anim||performance.now()%600<300;
@@ -1413,7 +1434,7 @@ function check(){
         rushMaxCombo=Math.max(rushMaxCombo,rushCombo);
         const pts=(100+N*25)*rushCombo+(clean?50*rushCombo:0);
         const bonusSec=Math.max(4,12-Math.floor((rushStage-1)/3))+(clean?3:0);
-        const cGain=2+(rushStage%5===0?5:0);
+        const cGain=2+(rushStage%5===0?5:0)+(goldStar>=0?goldBonus:0);
         rushScore+=pts;rushCleared=rushStage;rushCoins+=cGain;
         wal.c+=cGain;saveWal();auto();
         left=Math.min(RUSH_MAX_MS,left+bonusSec*1000);
@@ -1436,7 +1457,7 @@ function check(){
           cfg.str=cfg.day===dateKey(-1)?cfg.str+1:1;
           cfg.bstr=Math.max(cfg.bstr,cfg.str);
           cfg.dcnt++;cfg.day=dailyKey;
-          gain=25+Math.min(50,cfg.str*5);
+          gain=25+Math.min(50,cfg.str*5)+(goldStar>=0?goldBonus:0);
           wal.c+=gain;saveWal();
           if(prize){hints++;save('lp-hints',hints)}
           save('lp-cfg',JSON.stringify(cfg));
@@ -1448,7 +1469,7 @@ function check(){
       const prize=stars===3&&level>=best&&boss();
       if(prize){hints++;save('lp-hints',hints)}
       // moedas só na primeira vez que passa a fase
-      const gain=level>=best?(2+stars*2)*(boss()?2:1):0;wal.c+=gain;saveWal();
+      const gain=level>=best?(2+stars*2)*(boss()?2:1)+(goldStar>=0?goldBonus:0):0;wal.c+=gain;saveWal();
       best=Math.max(best,level+1);party();
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
