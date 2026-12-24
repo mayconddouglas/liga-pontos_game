@@ -3010,6 +3010,18 @@ setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
 setTimeout(()=>{
   try{
+    const d=new Date(),md=(d.getMonth()+1)*100+d.getDate();
+    if(md<1224||md>1226)return;
+    if(localStorage.getItem('lp-xmas-2026'))return;
+    if(!hasProgress())return;
+    panel('🎄 Feliz Natal!','A Brazeo.AI te deixou um presente de Natal: +200● moedas para gastar na loja. Obrigado por jogar Liga Pontos!',[
+      ['🎁 Resgatar +200●',()=>{localStorage.setItem('lp-xmas-2026','1');wal.c+=200;saveWal();auto();draw();show('home');challengeToast('🎁 +200● moedas de Natal na carteira!')},'d-easy'],
+      ['Depois',()=>show('home'),'d-sub']
+    ],{ic:'🎅',duel:true});
+  }catch(e){}
+},1800);
+setTimeout(()=>{
+  try{
     if(cfg.ai===false||!hasProgress())return;
     const hoje=new Date().toISOString().slice(0,10);
     if(localStorage.getItem('lp-push-day')===hoje)return;
