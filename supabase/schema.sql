@@ -342,7 +342,7 @@ begin
   if t is null then raise exception 'nick não encontrado'; end if;
   if t = auth.uid() then raise exception 'você não pode adicionar a si mesmo'; end if;
   if exists (select 1 from public.friendships where requester = t and addressee = auth.uid() and status = 'pending') then
-    update public.friendships set status = 'accepted' where requester = t and addressee = auth.uid();
+    update public.friendships set status = 'accepted', accepted_at = now(), seen_by_requester = false where requester = t and addressee = auth.uid();
     return jsonb_build_object('relation', 'friends');
   end if;
   insert into public.friendships (requester, addressee) values (auth.uid(), t)
@@ -526,4 +526,57 @@ $$;
 
 grant execute on function public.duel_challenge(text, integer) to authenticated;
 grant execute on function public.duel_accept(text) to authenticated;
+grant execute on function public.notifications() to authenticated;
+
+-- Aviso de amizade aceita no sino (some depois de visto)
+alter table public.friendships add column if not exists accepted_at timestamptz;
+alter table public.friendships add column if not exists seen_by_requester boolean not null default true;
+
+create or replace function public.friend_respond(p_nick text, p_accept boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t uuid;
+begin
+  select user_id into t from public.profiles where nick = lower(trim(p_nick));
+  if t is null then raise exception 'nick não encontrado'; end if;
+  if p_accept then
+    update public.friendships set status = 'accepted', accepted_at = now(), seen_by_requester = false
+     where requester = t and addressee = auth.uid() and status = 'pending';
+  else
+    delete from public.friendships
+     where ((requester = t and addressee = auth.uid()) or (requester = auth.uid() and addressee = t));
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.notifications_seen() returns jsonb
+language sql security definer set search_path = public as $$
+  update public.friendships set seen_by_requester = true
+   where requester = auth.uid() and status = 'accepted' and not seen_by_requester
+  returning jsonb_build_object('ok', true)
+$$;
+
+create or replace function public.notifications() returns jsonb
+language sql security definer set search_path = public as $$
+  select jsonb_build_object(
+    'pedidos', coalesce((select jsonb_agg(p.nick order by f.created_at)
+      from public.friendships f join public.profiles p on p.user_id = f.requester
+      where f.addressee = auth.uid() and f.status = 'pending'), '[]'::jsonb),
+    'aceitas', coalesce((select jsonb_agg(p.nick order by f.accepted_at)
+      from public.friendships f join public.profiles p on p.user_id = f.addressee
+      where f.requester = auth.uid() and f.status = 'accepted' and not f.seen_by_requester), '[]'::jsonb),
+    'presentes', coalesce((select jsonb_agg(jsonb_build_object('de', p.nick, 'amount', g.amount) order by g.created_at)
+      from public.coin_gifts g left join public.profiles p on p.user_id = g.sender
+      where g.receiver = auth.uid() and not g.claimed), '[]'::jsonb),
+    'desafios', coalesce((select jsonb_agg(jsonb_build_object('code', d.code, 'de', d.host_name, 'base', d.base) order by d.created_at)
+      from public.duel_rooms d
+      where d.guest_user = auth.uid() and d.guest_token is null and d.expires_at > now()), '[]'::jsonb),
+    'total', (select count(*) from public.friendships where addressee = auth.uid() and status = 'pending')
+           + (select count(*) from public.friendships where requester = auth.uid() and status = 'accepted' and not seen_by_requester)
+           + (select count(*) from public.coin_gifts where receiver = auth.uid() and not claimed)
+           + (select count(*) from public.duel_rooms where guest_user = auth.uid() and guest_token is null and expires_at > now())
+  )
+$$;
+
+grant execute on function public.friend_respond(text, boolean) to authenticated;
+grant execute on function public.notifications_seen() to authenticated;
 grant execute on function public.notifications() to authenticated;
