@@ -647,7 +647,7 @@ main nav button{height:62px}
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
 <button id="installhome" hidden style="background:#14532d;color:#bbf7d0">⬇️ Instalar o jogo no celular</button>
-<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.2 (beta) · 🆕 novidades</button>
+<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.2.1 (beta) · 🆕 novidades</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
 <div class="scr" id="ach-scr" hidden>
@@ -765,7 +765,7 @@ main nav button{height:62px}
 </section>
 <section class="ccard">
 <div class="ctit">ℹ️ SOBRE</div>
-<p class="cdesc"><b style="color:#ffe600">Liga Pontos</b> · versão 1.2 (beta)<br>
+<p class="cdesc"><b style="color:#ffe600">Liga Pontos</b> · versão 1.2.1 (beta)<br>
 Um jogo da <b style="color:#7df9ff">Brazeo.AI</b><br>
 Desenvolvedor: Maycon Douglas<br>
 © 2026 Brazeo.AI. Todos os direitos reservados.<br>
@@ -3131,7 +3131,7 @@ document.addEventListener('click',e=>{
   try{buzz(40)}catch(err){}
 },true);
 const CHANGELOG=[
-  ['🆕 Versão 1.2 (beta) — o que tem de novo',null,'d-head'],
+  ['🆕 Versão 1.2.1 (beta) — o que tem de novo',null,'d-head'],
   ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null,'news-row'],
   ['👁 Ver rival ao vivo|acompanhe o tabuleiro do outro durante o duelo',null,'news-row'],
   ['🔔 Painel de notificações|pedidos de amizade, desafios e presentes no sino',null,'news-row'],
@@ -3141,26 +3141,21 @@ const CHANGELOG=[
   ['🎲 16 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null,'news-row'],
   ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null,'news-row'],
   ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null,'news-row'],
-  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
+  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
     ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
     ['Voltar',()=>show('home'),'d-sub']
   ],{ic:'ℹ️',duel:true}),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']
 ];
 const NEWS_ITEMS=[
-  ['⬇️ Instale o jogo','Botão na tela inicial e nos Ajustes: vira app, tela cheia e funciona sem internet.'],
-  ['➡️ Setas de mão única','Novo elemento a partir da fase 21 e na Fase do Dia: só atravessa no sentido da seta!'],
-  ['🧠 Fases mais inteligentes','O gerador agora escolhe o melhor desenho entre 24 candidatos por fase.'],
-  ['🛒 Loja turbinada','Kit Sobrevivência, Baú Surpresa, Escudo de Sequência e Moedas em Dobro.'],
-  ['🎨 Coleção nova','Paletas Brasil, Halloween, Natal e Ouro Premium; blocos coração/estrela; trilhas fogo, neve e corações.'],
-  ['🛡️ Jogo mais seguro','Servidor confere recordes e saldos: trapaça não entra no ranking.'],
-  ['👥 Aba Amigos nova','Amigos em lista com online e progresso, aceitar/recusar direto.'],
-  ['📅 Fase do Dia paga moedas','Vença e ganhe 50● ou mais, com bônus por sequência. Uma vez por dia!'],
-  ['🏆 34 conquistas','Fáceis, moderadas e muito complexas — todas pagando moedas.'],
-  ['⚡ Corrida com seu @nick','Login + Nick ID obrigatórios e o recorde salva sozinho.']
+  ['🤖 IA que te ajuda','O jogo percebe quando você trava e oferece uma mão; a dica agora ensina os próximos passos.'],
+  ['⚔️ Duelo no mesmo tabuleiro','Os dois jogam o mesmo desenho ao mesmo tempo — e a revanche precisa do aceite do rival.'],
+  ['👑 Títulos na Corrida','Novato, Veterano, Mestre, Soberano e Lenda: seu título aparece abaixo do nick, com banner animado nos mais altos.'],
+  ['🟢 Amigos online na hora','Presença quase instantânea e selo verde mostrando quantos amigos estão online.'],
+  ['🎄 Feliz Natal!','Presente de +200 moedas no pop-up de Natal, até 26/12.']
 ];
 const openNews=()=>{
-  try{localStorage.setItem('lp-seen-version','1.2')}catch(e){}
+  try{localStorage.setItem('lp-seen-version','1.2.1')}catch(e){}
   const nb=$('news-badge');if(nb)nb.hidden=true;
   let ov=$('news-ov');
   if(!ov){
@@ -3168,7 +3163,7 @@ const openNews=()=>{
     ov.style.cssText='position:fixed;inset:0;z-index:85;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
     ov.innerHTML=`<div style="width:min(88vw,380px);max-height:80dvh;overflow-y:auto;background:#101038;border:3px solid #ffe600;border-radius:16px;padding:16px 16px 12px;box-shadow:0 14px 40px #000c">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><b style="color:#ffe600;font-size:17px">🆕 Novidades</b><span style="background:#e60000;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">NEW</span><button id="news-x" style="margin-left:auto;background:none;border:0;color:#cfe8ff;font-size:20px;cursor:pointer">✕</button></div>
-      <small style="color:#9fb4ff">Você está jogando a versão <b>1.2 (beta)</b></small>
+      <small style="color:#9fb4ff">Você está jogando a versão <b>1.2.1 (beta)</b></small>
       <div style="margin-top:10px;display:flex;flex-direction:column;gap:9px">
       ${NEWS_ITEMS.map(([t,s])=>`<div><b style="color:#fff;font-size:13.5px">${t}</b><br><small style="color:#c9d4ff;font-size:12px;line-height:1.35">${s}</small></div>`).join('')}
       </div>
@@ -3186,7 +3181,7 @@ const openNews=()=>{
 $('aboutlink').onclick=openNews;
 $('newsbtn').onclick=openNews;
 try{
-  if(localStorage.getItem('lp-seen-version')!=='1.2'&&hasProgress())
+  if(localStorage.getItem('lp-seen-version')!=='1.2.1'&&hasProgress())
     setTimeout(()=>{if(!$('home').hidden)openNews()},1200);
   else{const nb=$('news-badge');if(nb)nb.hidden=true}
 }catch(e){}
