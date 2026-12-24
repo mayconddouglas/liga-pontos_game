@@ -1685,7 +1685,7 @@ function renderRankOpt(){
       rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
       pub.disabled=true;pub.textContent='...';
       try{
-        await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)});
+        try{localStorage.removeItem('lp-rank-off')}catch(e){} await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)});
         setRMsg(`✓ Recorde publicado como ${clean}!`);fx(NOTE(18),.14);await loadRank();
       }catch(err){setRMsg('Não foi possível publicar agora.',true)}
       pub.disabled=false;pub.textContent='PUBLICAR';
@@ -1699,7 +1699,7 @@ function renderRankOpt(){
       del.onclick=async()=>{
         if(!rDelArmed){rDelArmed=true;renderRankOpt();return}
         rDelArmed=false;
-        try{await window.lpCloud.removeRushRank(user.uid);setRMsg('Seu nome foi removido do ranking da Corrida.');await loadRank()}
+        try{localStorage.setItem('lp-rank-off','1')}catch(e){} try{await window.lpCloud.removeRushRank(user.uid);setRMsg('Seu nome foi removido do ranking da Corrida.');await loadRank()}
         catch(err){setRMsg('Não foi possível remover agora.',true)}
       };
       acts.append(del);
@@ -1730,7 +1730,7 @@ function renderRankOpt(){
     rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
     pub.disabled=true;pub.textContent='...';
     try{
-      await window.lpCloud.publishRank(user.uid,{nick:clean,best,stars:st,streak:Math.max(liveStreak(),cfg.bstr)});
+      try{localStorage.removeItem('lp-rank-off')}catch(e){} await window.lpCloud.publishRank(user.uid,{nick:clean,best,stars:st,streak:Math.max(liveStreak(),cfg.bstr)});
       setRMsg(`✓ Publicado como ${clean}!`);fx(NOTE(18),.14);await loadRank();
     }catch(err){setRMsg('Não foi possível publicar agora.',true)}
     pub.disabled=false;pub.textContent='PUBLICAR';
@@ -1744,7 +1744,7 @@ function renderRankOpt(){
     del.onclick=async()=>{
       if(!rDelArmed){rDelArmed=true;renderRankOpt();return}
       rDelArmed=false;
-      try{await window.lpCloud.removeRank(user.uid);setRMsg('Seu nome foi removido do ranking.');await loadRank()}
+      try{localStorage.setItem('lp-rank-off','1')}catch(e){} try{await window.lpCloud.removeRank(user.uid);setRMsg('Seu nome foi removido do ranking.');await loadRank()}
       catch(err){setRMsg('Não foi possível remover agora.',true)}
     };
     acts.append(del);
@@ -1813,7 +1813,23 @@ function renderRankList(){
     el.append(pos,infoEl,pts);list.append(el);
   });
 }
+let autoPubAt=0;
+async function autoPublish(){
+  const user=window.lpCloud&&window.lpCloud.currentUser;
+  if(!user||Date.now()-autoPubAt<60000)return;
+  try{if(localStorage.getItem('lp-rank-off')==='1')return}catch(e){}
+  autoPubAt=Date.now();
+  try{
+    const me=myNick?{nick:myNick}:await window.lpCloud.profileMe();
+    if(!me||!me.nick)return;
+    myNick=me.nick;rNick=me.nick;
+    const st=Object.values(got).reduce((a,n)=>a+n,0);
+    await window.lpCloud.publishRank(user.uid,{nick:me.nick,best,stars:st,streak:Math.max(liveStreak(),cfg.bstr)});
+    if(rushBestSc>0)await window.lpCloud.publishRushRank(user.uid,{nick:me.nick,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)});
+  }catch(e){}
+}
 async function loadRank(){
+  autoPublish();
   if(!rNick&&window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.profileMe){
     try{const me=await window.lpCloud.profileMe();if(me&&me.nick){rNick=me.nick;try{localStorage.setItem('lp-nick',rNick)}catch(e){}}}catch(e){}
   }
@@ -2957,6 +2973,7 @@ async function sync(user){
     lastSig=JSON.stringify({card,slot,best,hints,got,wal,cfg});
     note('Jogo salvo na sua conta ✓');
     if(d?d.t<start:hasProgress()||card.some(c=>c)){lastSig='';push()}
+    if(typeof autoPublish==='function')setTimeout(autoPublish,1200);
   }catch(e){if(run===syncRun)note('Salvo só neste aparelho.')}
   clearTimeout(wait);if(run===syncRun)done_();
 }
