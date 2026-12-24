@@ -2858,10 +2858,40 @@ const CHANGELOG=[
   ],{ic:'ℹ️',duel:true}),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']
 ];
+const NEWS_ITEMS=[
+  ['⚔️ Desafio em tempo real','O convite aparece na tela do amigo; aceitou, caiu direto no duelo.'],
+  ['👁 Ver rival ao vivo','Acompanhe o tabuleiro do outro durante o duelo online.'],
+  ['🔔 Painel de notificações','Pedidos de amizade, desafios e presentes de moedas no sino.'],
+  ['🤝 Rankings novos','Campanha só entre amigos; Corrida com ranking geral de todos.'],
+  ['🟢 Amigo online','Veja quem está jogando agora ou quando foi visto por último.'],
+  ['⭐ Estrela dourada','Na campanha, chance de bônus de moedas ao vencer a fase.'],
+  ['🎲 16 variantes por fase','Cada fase sorteia um desenho novo. Sem decoreba!'],
+  ['🧰 Baú surpresa na Corrida','Libera dica, +30s ou congelar pra usar quando quiser.'],
+  ['⚡ Corrida variada','Tamanho, pedras e paredes sorteados a cada etapa.']
+];
 const openNews=()=>{
   try{localStorage.setItem('lp-seen-version','1.0.1')}catch(e){}
   const nb=$('news-badge');if(nb)nb.hidden=true;
-  panel('Novidades 🆕','Você está jogando a versão 1.0.1 (beta) do Liga Pontos.',CHANGELOG,{ic:'🆕',duel:true});
+  let ov=$('news-ov');
+  if(!ov){
+    ov=document.createElement('div');ov.id='news-ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:85;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
+    ov.innerHTML=`<div style="width:min(88vw,380px);max-height:80dvh;overflow-y:auto;background:#101038;border:3px solid #ffe600;border-radius:16px;padding:16px 16px 12px;box-shadow:0 14px 40px #000c">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><b style="color:#ffe600;font-size:17px">🆕 Novidades</b><span style="background:#e60000;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">NEW</span><button id="news-x" style="margin-left:auto;background:none;border:0;color:#cfe8ff;font-size:20px;cursor:pointer">✕</button></div>
+      <small style="color:#9fb4ff">Você está jogando a versão <b>1.0.1 (beta)</b></small>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:9px">
+      ${NEWS_ITEMS.map(([t,s])=>`<div><b style="color:#fff;font-size:13.5px">${t}</b><br><small style="color:#c9d4ff;font-size:12px;line-height:1.35">${s}</small></div>`).join('')}
+      </div>
+      <button id="news-ok" style="width:100%;margin-top:14px;background:#22c55e;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;cursor:pointer">Entendi, bora jogar!</button>
+      <button id="news-about" style="width:100%;margin-top:8px;background:transparent;color:#9fb4ff;border:0;font-size:12px;cursor:pointer">ℹ️ Sobre o jogo · Brazeo.AI · privacidade</button>
+    </div>`;
+    document.body.append(ov);
+    ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true});
+    ov.querySelector('#news-x').onclick=()=>{ov.hidden=true};
+    ov.querySelector('#news-ok').onclick=()=>{ov.hidden=true};
+    ov.querySelector('#news-about').onclick=()=>{ov.hidden=true;window.open('/privacidade.html','_blank')};
+  }
+  ov.hidden=false;
 };
 $('aboutlink').onclick=openNews;
 $('newsbtn').onclick=openNews;
