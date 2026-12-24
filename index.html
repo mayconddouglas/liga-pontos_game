@@ -1674,7 +1674,21 @@ cv.onpointerup=()=>{
   hist.push(paths.map(q=>[...q]));paths[o]=keep;fx(200,.1);check();
 };
 cv.onpointercancel=()=>{drag=-1;press=null};
-$('reset').onclick=()=>{if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.'}else load()};
+let aiResets=0,aiLevel=-1,aiOffered=false;
+$('reset').onclick=()=>{
+  if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
+  if(aiLevel!==level){aiLevel=level;aiResets=0;aiOffered=false}
+  aiResets++;load();
+  // IA adaptativa (Fase A): socorro na frustração, uma vez por fase
+  if(!duel&&!dailyMode&&aiResets>=3&&!aiOffered&&cfg.ai!==false){
+    aiOffered=true;
+    setTimeout(()=>panel('🤖 Precisa de uma mão?','Percebi que essa fase tá pegando. Escolhe uma ajuda, por minha conta:',[
+      ['💡 Dica grátis|revela o caminho de uma cor',()=>{hints++;save('lp-hints',hints);show('game');$('hint').click()},'d-easy'],
+      ['⏱ +30 segundos grátis|mais tempo no cronômetro',()=>{wal.t++;saveWal();show('game');$('addt').click()},'d-med'],
+      ['Não, eu consigo! 💪',()=>show('game'),'d-sub']
+    ],{ic:'🤖',duel:true}),350);
+  }
+};
 
 
 $('hint').onclick=()=>{
@@ -2970,6 +2984,17 @@ const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lp
 setInterval(presencePing,60000);
 setTimeout(presencePing,2000);
 setTimeout(refreshBell,1500);
+setTimeout(()=>{
+  try{
+    if(cfg.ai===false||!hasProgress())return;
+    const hoje=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem('lp-push-day')===hoje)return;
+    localStorage.setItem('lp-push-day',hoje);
+    if(!dailyDone()&&liveStreak()>0)challengeToast(`🔥 Sequência de ${liveStreak()} dias! Faz a Fase do Dia pra manter.`);
+    else if(!dailyDone())challengeToast('📅 Fase do Dia nova te esperando: 50● ou mais!');
+    else if(rushBestSc>0)challengeToast(`⚡ Teu recorde na Corrida é ${rushBestSc} pts. Bora bater?`);
+  }catch(e){}
+},3500);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{
