@@ -2779,7 +2779,7 @@ function odResult(st){
     return;
   }
   clearInterval(odProgTimer);const sb=$('spectate-btn');if(sb)sb.hidden=true;
-  panel('Tempo lacrado! 🔒',`Você terminou, ${od.name}. Agora é esperar ${odOpp()} terminar a vez ${od.oppDone?'':''}— o resultado aparece aqui sozinho.`,[
+  panel('Tempo lacrado! 🔒',`Você terminou, ${od.name}. Agora é só esperar ${od.guest?'o rival':'alguém entrar e'} terminar — o resultado aparece aqui sozinho.`,[
     ['Sair (o resultado fica na sala)',odQuit,'d-sub']
   ],{ic:'⏳',duel:true,score:[`${od.host}: ${od.hs}`,`${od.guest||'???'}: ${od.gs}`]});
   odStop();
