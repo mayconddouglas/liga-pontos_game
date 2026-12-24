@@ -2712,7 +2712,7 @@ function challengeFriend(f){
 }
 async function doChallenge(f,base){
   panel('Enviando desafio…','Um instante.',[],{ic:'⚔️',duel:true});
-  try{const r=await window.lpCloud.duelChallenge(f.nick,base);odStart(r,myNick);odLobby()}
+  try{const r=await window.lpCloud.duelChallenge(f.nick,base);odStart(r,myNick);show('home');challengeToast(`⚔️ Desafio enviado para @${f.nick}! Quando aceitar, te aviso aqui.`)}
   catch(e){socErr(e)}
 }
 async function coinGift(f){
@@ -2790,6 +2790,51 @@ async function openNotifs(){
 }
 $('bell').onclick=openNotifs;
 setInterval(refreshBell,30000);
+const seenChallenges=new Set(),seenAccepted=new Set();
+function challengeToast(txt){
+  let t=$('challenge-toast');
+  if(!t){t=document.createElement('div');t.id='challenge-toast';document.body.append(t)}
+  t.textContent=txt;
+  t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:80;background:#123a6b;color:#fff;border:2px solid #7fe8ff;border-radius:14px;padding:12px 16px;font-weight:700;box-shadow:0 8px 24px #0009;max-width:92vw;text-align:center';
+  t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},5000);
+}
+function challengePopup(title,sub,acceptLabel,onAccept,onDecline){
+  let ov=$('challenge-ov');
+  if(!ov){ov=document.createElement('div');ov.id='challenge-ov';document.body.append(ov)}
+  ov.style.cssText='position:fixed;inset:0;z-index:90;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center';
+  ov.innerHTML=`<div style="font-size:52px">⚔️</div><b style="color:#ffe600;font-size:22px">${title}</b><small style="color:#cfe8ff;font-size:15px;max-width:320px">${sub}</small><button id="ch-accept" style="background:#22c55e;color:#fff;border:0;border-radius:14px;padding:15px 30px;font-weight:800;font-size:18px">${acceptLabel}</button><button id="ch-decline" style="background:transparent;color:#cfe8ff;border:2px solid #7fe8ff;border-radius:14px;padding:11px 24px;font-weight:700">Agora não</button>`;
+  ov.hidden=false;
+  try{fx(NOTE(19),.25);fx(NOTE(24),.25,.15);buzz([60,60,60])}catch(e){}
+  ov.querySelector('#ch-accept').onclick=async()=>{ov.hidden=true;await onAccept()};
+  ov.querySelector('#ch-decline').onclick=async()=>{ov.hidden=true;if(onDecline)await onDecline()};
+}
+async function pollChallenges(){
+  if(!window.lpCloud||!window.lpCloud.currentUser||od&&duel&&duel.online)return;
+  try{
+    const n=await window.lpCloud.notifications();
+    for(const d of (n.desafios||[])){
+      if(seenChallenges.has(d.code))continue;
+      seenChallenges.add(d.code);
+      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 9×9':'Médio 6×6';
+      challengePopup(`@${d.de} te desafiou!`,`Duelo ${dif} em tempo real. Seu jogo atual fica salvo onde está.`,'✅ Aceitar e jogar',async()=>{
+        try{auto();const r=await window.lpCloud.duelAccept(d.code);odStart(r,myNick||r.guest_name);refreshBell();odPlay()}
+        catch(e){socErr(e)}
+      },async()=>{try{await window.lpCloud.duelDecline(d.code);refreshBell()}catch(e){}});
+      return;
+    }
+    const acc=await window.lpCloud.myAcceptedChallenges();
+    for(const r of acc){
+      if(seenAccepted.has(r.code)||(od&&od.code===r.code&&duel))continue;
+      seenAccepted.add(r.code);
+      challengePopup(`✅ @${r.guest_name} aceitou!`,'Seu jogo atual fica salvo onde está. Bora pro duelo?','⚔️ Ir pro duelo',async()=>{
+        auto();odStart(r,myNick||r.host_name);odPlay();
+      });
+      return;
+    }
+  }catch(e){}
+}
+setInterval(pollChallenges,5000);
+setTimeout(pollChallenges,3000);
 const presencePing=()=>{if(window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.presencePing)window.lpCloud.presencePing().catch(()=>{})};
 setInterval(presencePing,60000);
 setTimeout(presencePing,2000);

@@ -652,3 +652,25 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 grant execute on function public.duel_progress(text, uuid, jsonb) to anon, authenticated;
+
+-- Desafio em tempo real: recusar e saber quando o rival aceitou
+create or replace function public.duel_decline(p_code text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.duel_rooms
+   where code = upper(trim(p_code)) and guest_user = auth.uid() and guest_token is null;
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.duel_decline(text) to authenticated;
+
+create or replace function public.my_accepted_challenges() returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'code', d.code, 'token', d.host_token, 'role', 0, 'lvl', d.lvl, 'base', d.base,
+    'round', d.round, 'my_seed', d.host_seed, 'host_name', d.host_name, 'guest_name', d.guest_name
+  ) order by d.created_at desc), '[]'::jsonb)
+  from public.duel_rooms d
+  where d.host_user = auth.uid() and d.guest_token is not null
+    and d.host_time is null and d.created_at > now() - interval '15 minutes'
+$$;
+grant execute on function public.my_accepted_challenges() to authenticated;
