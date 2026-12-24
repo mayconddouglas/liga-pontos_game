@@ -2604,7 +2604,7 @@ function duelEnd(ms){
     if(d.idx===0){d.idx=1;d.turn=d.order[1];ready();return}
     const adj=[duelAdjusted(d,0),duelAdjusted(d,1)];
     const w=adj[0]===adj[1]?-1:adj[0]<adj[1]?0:1;
-    const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1)+'s';
+    const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1).replace('.',',')+'s';
     const line=p=>{
       const st=d.stats[p],pen=adj[p]===Infinity?0:adj[p]-d.times[p];
       return `J${p+1}: ${f(d.times[p])}${pen?` +${(pen/1000).toFixed(0)}s de penalidade (${st.moves} jogadas, ${st.undos} desfazer)`:''} = ${f(adj[p])}`;
@@ -2767,8 +2767,8 @@ function odResult(st){
     const aH=adj(st.host_time,st.host_moves,st.host_undos,st.host_ideal);
     const aG=adj(st.guest_time,st.guest_moves,st.guest_undos,st.guest_ideal);
     const w=aH===aG?-1:aH<aG?0:1;
-    const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1)+'s';
-    const line=(nm,t,m,u,i,a)=>`${nm}: ${f(t)}${a!==Infinity&&a>t?` +${((a-t)/1000).toFixed(0)}s penalidade (${m} jogadas, ${u} desfazer)`:''} = ${f(a)}`;
+    const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1).replace('.',',')+'s';
+    const line=(nm,t,m,u,i,a)=>`${nm}: ${a!==Infinity&&a>t?`${f(t)} +${((a-t)/1000).toFixed(0)}s penalidade (${m} jogadas, ${u} desfazer) = ${f(a)}`:f(a)}`;
     panel(w<0?'Empate!':w===od.role?'🏆 Você venceu!':`${w?st.guest_name:st.host_name} venceu!`,
       `${line(st.host_name,st.host_time,st.host_moves,st.host_undos,st.host_ideal,aH)} · ${line(st.guest_name,st.guest_time,st.guest_moves,st.guest_undos,st.guest_ideal,aG)}`,[
       ['↻ Revanche',odRematch,'d-easy'],
