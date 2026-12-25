@@ -629,7 +629,7 @@ main nav button{height:62px}
 <div class="hud"><span id="hs"></span><span id="hc"></span><div class="hud-btns"><button id="newsbtn" aria-label="Novidades" style="position:relative">📰<small>News</small><em id="news-badge" style="position:absolute;top:-9px;right:-9px;background:#e60000;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px 6px;font-style:normal;font-size:.55rem;font-weight:800">NEW</em></button><button id="bell" aria-label="Notificações">🔔<small>Avisos</small><em id="bell-badge" hidden></em></button><button id="homecfg" aria-label="Ajustes">⚙<small>Ajustes</small></button></div></div>
 <div class="title">LIGA<br>PONTOS</div>
 <div class="logo" aria-hidden="true"><i></i><s></s><i></i></div>
-<p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas. Preencha tudo pra ganhar 3 estrelas!</p>
+<p id="howto">Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas.</p>
 <div class="goal"><b id="hw"></b><div id="seg"></div></div>
 <div class="drow">
 <button id="homedaily">📅 FASE DO DIA<small id="hd-sub"></small></button>
@@ -1203,7 +1203,7 @@ function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
-    $('msg').textContent=duel?`Jogador ${duel.turn+1}: mesmo tabuleiro do rival, ao mesmo tempo. Sem espiar!`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas. Preencha tudo pra ganhar 3 estrelas! Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':arrows.size?'➡️ Seta amarela é mão única: só atravessa no sentido dela!':'Ligue as cores e preencha tudo.'));
+    $('msg').textContent=duel?`Jogador ${duel.turn+1}: mesmo tabuleiro do rival, ao mesmo tempo. Sem espiar!`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':arrows.size?'➡️ Seta amarela é mão única: só atravessa no sentido dela!':'Ligue as cores e preencha tudo.'));
   }
   rushChest=-1;
   if(rushMode&&Math.random()<.45){
@@ -1555,9 +1555,8 @@ function check(){
   }
   linked=n;
   if(!won&&sol.every((_,i)=>done(i))){
-    {
+    if(new Set(paths.flat()).size===N*N-rocks.size){
       won=true;
-      const fillPct=new Set(paths.flat()).size/(N*N-rocks.size);
       if(duel){party();duelEnd(Date.now()-t0);draw();return}
       if(rushMode){
         const clean=!used&&moves<=sol.length;
@@ -1580,7 +1579,7 @@ function check(){
         load(true);
         return;
       }
-      const stars=fillPct>=1&&!used?3:fillPct>=.9?2:1,secs=noClock()?Math.max(1,Math.round((Date.now()-t0)/1000)):Math.max(1,Math.round((limit()-left)/1000));
+      const stars=!used&&moves<=sol.length?3:moves<=sol.length+3?2:1,secs=noClock()?Math.max(1,Math.round((Date.now()-t0)/1000)):Math.max(1,Math.round((limit()-left)/1000));
       if(dailyMode){
         const isFirst=!dailyDone(),prize=isFirst&&stars===3;
         let gain=0;
@@ -1606,7 +1605,7 @@ function check(){
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
       $('msg').textContent=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)} em ${secs}s e ${moves} jogadas${prize?' · +1 dica':''}${gain?` · +${gain} moedas`:''}`;
-    }
+    }else $('msg').textContent='Falta preencher as casas piscando.';
   }
   draw();
 }
@@ -3188,7 +3187,7 @@ const CHANGELOG=[
   ['🎲 64 variantes por fase|cada fase sorteia um desenho novo, sem decoreba',null,'news-row'],
   ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null,'news-row'],
   ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null,'news-row'],
-  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas. Preencha tudo pra ganhar 3 estrelas! Feito no Brasil 🇧🇷',[
+  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2.1 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
     ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
     ['Voltar',()=>show('home'),'d-sub']
   ],{ic:'ℹ️',duel:true}),'d-med'],
