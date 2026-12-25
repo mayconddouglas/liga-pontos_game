@@ -647,6 +647,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 #home{display:flex!important;flex-direction:column!important;justify-content:space-between!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
 .tiles>*{padding:10px 6px!important;font-size:.92rem!important}
 @media (max-height:760px){.tiles>*{padding:7px 4px!important;font-size:.85rem!important}#home h1{font-size:1.7rem!important;margin:4px 0!important}}
+#home[hidden],.scr[hidden],[hidden]{display:none!important}
 </style>
 <script>
 // Sentry (monitoramento de erros) — carrega sem travar o jogo; se falhar, segue normal
