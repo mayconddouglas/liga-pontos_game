@@ -1129,9 +1129,9 @@ function generate(){
   const dow=dailyMode?new Date().getDay():0;
   const rc=rushMode?rushBoardCfg(rushStage):null;
   seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):(duel&&duel.seeds?duel.seeds[duel.turn]:level*7919+variant*104729);
-  N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):Math.min(7,4+Math.floor((level-1)/12));
+  N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):level>=61?8:Math.min(7,4+Math.floor((level-1)/12));
   // depois do maior tabuleiro, menos cores = caminhos mais longos
-  const k=rushMode||dailyMode?N:level>=61?4:level>=37?5:N;
+  const k=rushMode||dailyMode?N:level>=81?4:level>=61?5:level>=37?5:N;
   const cands=[];let bestCand=null,bestScore=-1;
   for(let t=0;t<300;t++){
     let p=[];
@@ -3023,7 +3023,7 @@ async function openNotifs(){
       btns.push([`Recusar @${nick}`,async()=>{try{await window.lpCloud.friendRespond(nick,false);refreshBell();openNotifs()}catch(e){socErr(e)}},'d-hard']);
     });
     (n.desafios||[]).forEach(d=>{
-      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 7×7':'Médio 6×6';
+      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 8×8':'Médio 6×6';
       btns.push([`⚔️ @${d.de} te desafiou para um duelo ${dif}`,null,'d-head']);
       btns.push([`Aceitar desafio de @${d.de}`,async()=>{
         try{const r=await window.lpCloud.duelAccept(d.code);odStart(r,myNick||r.guest_name);refreshBell();odLobby()}
@@ -3074,7 +3074,7 @@ async function pollChallenges(){
     for(const d of (n.desafios||[])){
       if(seenChallenges.has(d.code))continue;
       seenChallenges.add(d.code);
-      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 7×7':'Médio 6×6';
+      const dif=d.base===1?'Fácil 4×4':d.base===21?'Difícil 8×8':'Médio 6×6';
       challengePopup(`@${d.de} te desafiou!`,`Duelo ${dif} em tempo real. Seu jogo atual fica salvo onde está.`,'✅ Aceitar e jogar',async()=>{
         try{auto();const r=await window.lpCloud.duelAccept(d.code);odStart(r,myNick||r.guest_name);refreshBell();odPlay()}
         catch(e){socErr(e)}
