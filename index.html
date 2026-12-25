@@ -3350,16 +3350,6 @@ function renderShop(){
         buyItem(80,()=>{cfg.x2=1;save('lp-cfg',JSON.stringify(cfg))},'Moedas em Dobro');
       }}
     ];
-    if(!sBack&&!dailyMode&&!rushMode){
-      rows.push({
-        ic:'⏭',name:'Pular esta fase',desc:'Avança direto para a próxima fase.',have:`Fase ${level}`,price:300,skip:true,
-        fn:e=>{
-          if(wal.c<300){shopFlash(`Faltam ${300-wal.c} moedas para pular.`,true);fx(180,.12);return}
-          if(!sSkipSure){sSkipSure=true;e.target.textContent='CONFIRMAR?';shopFlash('Toque de novo para pular esta fase.');return}
-          sSkipSure=false;wal.c-=300;saveWal();best=Math.max(best,level+1);save('lp-best',best);go(level+1);auto();
-        }
-      });
-    }
     rows.forEach(r=>{
       const el=document.createElement('div');el.className='sitem';
       const ic=document.createElement('div');ic.className='sitem-ic';ic.textContent=r.ic;
