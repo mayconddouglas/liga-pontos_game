@@ -637,6 +637,11 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.65)!
 #home h1{text-shadow:4px 4px 0 #dc2626,8px 8px 0 #1e3a8a!important}
 canvas{border:4px solid #374151!important;box-shadow:6px 6px 0 rgba(0,0,0,.6)!important;border-radius:0!important}
 .tiles>*{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:4px}
+
+/* sem rolagem de pagina: so dentro dos cards */
+html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none}
+#home{height:100dvh!important;overflow:hidden!important}
+.pnl-box,.panel-box,.card,.slist,.list{max-height:82dvh;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 </style>
 <script>
 // Sentry (monitoramento de erros) — carrega sem travar o jogo; se falhar, segue normal
