@@ -1162,7 +1162,8 @@ function generate(){
     if(score>bestScore){bestScore=score;bestCand=cands[cands.length-1]}
     if(t>=23&&bestCand)break;
   }
-  if(cands.length){
+  const validSol=(s,r)=>{const seen=new Set();for(const q of s){for(let i=0;i<q.length;i++){if(seen.has(q[i])||r.has(q[i]))return false;seen.add(q[i]);if(i&&!near(q[i-1],q[i]))return false}}return seen.size+r.size===N*N};
+  if(cands.length&&validSol(cands[cands.length-1].sol,cands[cands.length-1].rocks)){
     // IA adaptativa (Fase B): dificuldade que respira conforme o desempenho
     cands.sort((a,b)=>a.score-b.score);
     const skill=Math.max(-5,Math.min(5,cfg.skill|0));
@@ -1543,6 +1544,11 @@ function check(){
     buzz(20);
   }
   linked=n;
+  // detector de beco: par incompleto cercado por linhas concluídas
+  if(!won){for(let i=0;i<sol.length;i++){if(done(i))continue;
+    const ends=[sol[i][0],sol[i][sol[i].length-1]];
+    const trapped=ends.some(e=>nbs(e).every(c=>rocks.has(c)||walls.has(key(e,c))||paths.some((q,j)=>j!==i&&done(j)&&q.includes(c))));
+    if(trapped){$('msg').textContent='🚧 Um par ficou preso atrás de uma linha pronta. Toque 2x nela pra apagar e tentar outra ordem!';break}}}
   if(!won&&sol.every((_,i)=>done(i))){
     if(new Set(paths.flat()).size===N*N-rocks.size){
       won=true;
