@@ -1131,7 +1131,7 @@ function generate(){
   seed=rushMode?((rushSeed+rushStage*7919)|0):dailyMode?dailyHash(dailyKey):(duel&&duel.seeds?duel.seeds[duel.turn]:level*7919+variant*104729);
   N=rushMode?rc.n:dailyMode?(dow===0||dow>=5?7:6):Math.min(7,4+Math.floor((level-1)/12));
   // depois do maior tabuleiro, menos cores = caminhos mais longos
-  const k=N;
+  const k=rushMode||dailyMode?N:level>=61?4:level>=37?5:N;
   const cands=[];let bestCand=null,bestScore=-1;
   for(let t=0;t<300;t++){
     let p=[];
@@ -1175,7 +1175,7 @@ function generate(){
   const free=[];
   for(let c=0;c<N*N;c++)[c+1,c+N].forEach(d=>{if(d<N*N&&near(c,d)&&!rocks.has(c)&&!rocks.has(d)&&!way.has(key(c,d)))free.push(key(c,d))});
   walls=new Set();
-  const W=rushMode?rc.w:dailyMode?Math.min(4,2+(dailyHash(dailyKey+'w')%3)):(level<12?0:Math.min(Math.floor(N*N*.4),2+Math.floor((level-12)/1.5)));
+  const W=rushMode?rc.w:dailyMode?Math.min(4,2+(dailyHash(dailyKey+'w')%3)):(level<12?0:level>=37?Math.min(8,3+Math.floor((level-37)/15)):Math.min(Math.floor(N*N*.25),1+Math.floor((level-12)/2)));
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
   // setas de mão única: só atravessa no sentido da seta (solução respeita)
   arrows=new Set();
