@@ -1115,7 +1115,7 @@ const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t
 const near=(a,b)=>Math.abs(a%N-b%N)+Math.abs((a/N|0)-(b/N|0))===1;
 const nbs=a=>[a-1,a+1,a-N,a+N].filter(b=>b>=0&&b<N*N&&near(a,b));
 
-let walls=new Set(),arrows=new Map(),tap={},press=null;
+let walls=new Set(),arrows=new Map(),portals=new Map(),tap={},press=null;
 const key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b),boss=()=>!dailyMode&&!rushMode&&level%10===0;
 function rushBoardCfg(st){
   const hsh=x=>{let t=(rushSeed^Math.imul(st+x,2654435761))>>>0;t^=t>>>15;t=Math.imul(t,2246822519);return((t^t>>>13)>>>0)/4294967296};
@@ -1178,11 +1178,17 @@ function generate(){
   const W=rushMode?rc.w:dailyMode?Math.min(4,2+(dailyHash(dailyKey+'w')%3)):(level<12?0:level>=37?Math.min(8,3+Math.floor((level-37)/15)):Math.min(Math.floor(N*N*.25),1+Math.floor((level-12)/2)));
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
   // setas de mão única: só atravessa no sentido da seta (solução respeita)
-  arrows=new Map();
-  const A=dailyMode?2:(!rushMode&&!duel&&level>=21?Math.min(6,1+Math.floor((level-21)/10)):0);
-  if(A){
-    const edges=[];sol.forEach((q,ci)=>q.slice(1).forEach((c,i)=>edges.push([q[i]+'>'+c,ci])));
-    while(arrows.size<A&&edges.length){const[e,ci]=edges.splice(rnd()*edges.length|0,1)[0];arrows.set(e,ci)}
+  arrows=new Map();portals=new Map();
+  const P=dailyMode?1:(!rushMode&&!duel&&level>=21?Math.min(3,1+Math.floor((level-21)/25)):0);
+  if(P){
+    const cells=[];sol.forEach(q=>q.slice(2,-2).forEach(c=>cells.push(c)));
+    for(let i=0;i<P&&cells.length>4;i++){
+      const a=cells.splice(rnd()*cells.length|0,1)[0];
+      const far=cells.filter(c=>Math.abs(c%N-a%N)+Math.abs((c/N|0)-(a/N|0))>=N-1);
+      if(!far.length)continue;
+      const b=far[rnd()*far.length|0];cells.splice(cells.indexOf(b),1);
+      portals.set(a,b);portals.set(b,a);
+    }
   }
 }
 let goldStar=-1,goldBonus=0,variant=0,rushChest=-1;
@@ -1203,7 +1209,7 @@ function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
   paint();
   if(!keepClock){
-    $('msg').textContent=duel?`Jogador ${duel.turn+1}: mesmo tabuleiro do rival, ao mesmo tempo. Sem espiar!`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':arrows.size?'➡️ Seta colorida: só a linha daquela cor passa, e só no sentido dela!':'Ligue as cores e preencha tudo.'));
+    $('msg').textContent=duel?`Jogador ${duel.turn+1}: mesmo tabuleiro do rival, ao mesmo tempo. Sem espiar!`:rushMode?'⚡ Corrida! Vença o máximo de fases antes de acabar o tempo.':dailyMode?(dailyDone()?'✓ Fase do Dia já feita hoje — rejogando sem recompensa. Amanhã tem fase nova e mais moedas!':'📅 Fase do Dia: vença e ganhe moedas + sequência! Pedras bloqueiam casas e barras laranja bloqueiam passagens.'):(['Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Sem pressa: nesta fase o tempo não acaba.','Lembre: todas as casas precisam ser preenchidas. Sem pressa: nesta fase o tempo também não acaba.','E as linhas não podem se cruzar. Última fase sem relógio: a partir da próxima, o tempo conta.'][level-1]||(boss()?'⚠ Fase chefe: mais pedras e menos tempo!':portals.size?'🌀 Portal: pisou num círculo, sai no outro igual!':'Ligue as cores e preencha tudo.'));
   }
   rushChest=-1;
   if(rushMode&&Math.random()<.45){
@@ -1444,10 +1450,9 @@ function render(){
   walls.forEach(k=>{const[a,b]=k.split('-').map(Number);drawWall(a,b,s,wi,T,now)});
   hintCells.forEach((hc,hi)=>{const[hx,hy]=xy(hc);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.55+.45*Math.sin(now/140+hi);g.strokeRect(hx-s*.42,hy-s*.42,s*.84,s*.84);
     g.fillStyle='#ffe600';g.font=`900 ${s*.42}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(hi+1,hx,hy);g.restore()});
-  arrows.forEach((ci,k)=>{const[a,b]=k.split('>').map(Number);const[x1,y1]=xy(a),[x2,y2]=xy(b);const mx=(x1+x2)/2,my=(y1+y2)/2,dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
-    g.save();g.fillStyle=COL[ci]||'#ffd54f';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();
-    g.moveTo(mx+dx*s*.20,my+dy*s*.20);g.lineTo(mx-dy*s*.13-dx*s*.10,my-dx*s*.13-dy*s*.10);g.lineTo(mx+dy*s*.13-dx*s*.10,my+dx*s*.13-dy*s*.10);
-    g.closePath();g.fill();g.stroke();g.restore()});
+  portals.forEach((b,a)=>{const[x,y]=xy(a);g.save();g.strokeStyle='#c084fc';g.lineWidth=3;
+    g.beginPath();g.arc(x,y,s*.34,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.5;
+    g.beginPath();g.arc(x,y,s*.2,0,7);g.stroke();g.restore()});
   // blocos terminais com realce quando ativos/concluídos
   sol.forEach((q,i)=>{
     const isDrag=drag===i,isDone=done(i);
@@ -1631,14 +1636,14 @@ function collectChest(){
   draw();
 }
 function step(c){
-  const from=paths[drag][paths[drag].length-1];if(rocks.has(c)||walls.has(key(from,c))||(arrows.has(c+'>'+from)||(arrows.has(from+'>'+c)&&arrows.get(from+'>'+c)!==drag)))return false;
+  const from=paths[drag][paths[drag].length-1];if(rocks.has(c)||walls.has(key(from,c))||false)return false;
   const p=paths[drag],own=p.indexOf(c);
   if(own>=0){p.length=own+1;return true}
   const e=endAt(c);
   if(done(drag)||(e>=0&&e!==drag))return false;
   if(paths.some((q,i)=>i!==drag&&q.includes(c)&&done(i)))return false;
   paths.forEach((q,i)=>{const j=q.indexOf(c);if(i!==drag&&j>=0)q.length=j});
-  p.push(c);
+  p.push(c);if(portals.has(c)&&!p.includes(portals.get(c)))p.push(portals.get(c));
   if(cfg.anim&&rings.length<8){
     const tc=cfg.trl==='rbw'?COL[(p.length+drag)%COL.length]:cfg.trl==='str'?'#ffe875':COL[drag];
     rings.push({x:(c%N+.5)/N,y:((c/N|0)+.5)/N,r:.22,vr:.035,a:.55,c:tc,k:cfg.trl==='bub'?'bub':'sq'});
