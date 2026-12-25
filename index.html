@@ -2975,7 +2975,7 @@ async function coinGift(f){
   try{
     push();await chain.catch(()=>{});
     const r=await window.lpCloud.coinSend(f.nick,amount);
-    wal.c=r.saldo;saveWal();dirty();
+    wal.c=r.saldo;saveWal();dirty();draw();
     panel('Presente enviado! 🎁',`●${amount} moedas foram para @${f.nick}. Seu saldo: ●${wal.c}.`,[['Voltar',openFriends,'d-easy']],{ic:'🎁',duel:true});
   }catch(e){socErr(e)}
 }
