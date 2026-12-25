@@ -1142,7 +1142,7 @@ function generate(){
       p=p.slice(0,j).reverse().concat(p.slice(j));
     }
     // pedras: trechos de 1 casa no caminho, então a fase continua solucionável
-    const R=rushMode?rc.r:dailyMode?Math.min(5,2+(dailyHash(dailyKey)%3)):(level<6?0:Math.min(Math.floor(N*N*.28),2+Math.floor((level-6)/1.5))+(boss()?3:0));
+    const R=rushMode?rc.r:dailyMode?Math.min(5,2+(dailyHash(dailyKey)%3)):(level<6?0:level>=37?Math.min(6,2+Math.floor((level-37)/12))+(boss()?2:0):Math.min(Math.floor(N*N*.2),1+Math.floor((level-6)/2)));
     const len=Array(k).fill(3);
     for(let r=N*N-3*k-R;r>0;r--)len[rnd()*k|0]++;
     for(let r=0;r<R;r++)len.splice(rnd()*(len.length+1)|0,0,1);
@@ -1166,7 +1166,7 @@ function generate(){
     // IA adaptativa (Fase B): dificuldade que respira conforme o desempenho
     cands.sort((a,b)=>a.score-b.score);
     const skill=Math.max(-5,Math.min(5,cfg.skill|0));
-    const pct=(level>=37?0.85:0.65)+skill*0.05; // -5 → desenhos gentis, +5 → os mais duros
+    const pct=(level>=37?1:0.75)+skill*0.03; // -5 → desenhos gentis, +5 → os mais duros
     const pick=cands[Math.min(cands.length-1,Math.max(0,Math.round(pct*(cands.length-1))))];
     sol=pick.sol;rocks=pick.rocks;
   }
@@ -3234,7 +3234,7 @@ try{
 
 // cronômetro: menos segundos por casa a cada fase (de 4s até 1,5s)
 let left=0,started=false,tick=performance.now(),lastSec=0;
-const limit=()=>rushMode?RUSH_INIT_MS:dailyMode?Math.round((N*N-rocks.size)*2.6)*1000:Math.round((N*N-rocks.size)*Math.max(1.4,4-(level-1)*.06)*(boss()?.8:1))*1000;
+const limit=()=>rushMode?RUSH_INIT_MS:dailyMode?Math.round((N*N-rocks.size)*2.6)*1000:Math.round((N*N-rocks.size)*Math.max(.9,3.2-(level-1)*.05)*(boss()?.8:1))*1000;
 // tutorial sem relógio: nas fases 1-3 o tempo não acaba nem reinicia a fase
 const noClock=()=>!rushMode&&!dailyMode&&!duel&&level<=3;
 function paint(){
