@@ -3524,6 +3524,7 @@ async function sync(user){
     if(run!==syncRun)return;
     const d=res&&res.exists?res.data:null;
     if(touched!==start)throw 0;
+    if(d&&d.wal&&(d.wal.c|0)>(wal.c|0))wal.c=d.wal.c|0; // saldo da nuvem maior vence
     if(d&&d.t>start){
       const localAch=Array.isArray(cfg.ach)?cfg.ach:[];card=d.card;slot=d.slot;best=level=d.best;hints=d.hints;got=d.got;wal=d.wal;Object.assign(cfg,d.cfg);cfg.ach=[...new Set([...(Array.isArray(cfg.ach)?cfg.ach:[]),...localAch])];ensureCosCfg();applyPalette();
       touched=d.t;saveLocalQuiet();load();
