@@ -2968,7 +2968,7 @@ async function doChallenge(f,base){
   catch(e){socErr(e)}
 }
 async function coinGift(f){
-  const v=prompt(`Quantas moedas para @${f.nick}? Você tem ●${wal.c} (máx. 100 por dia):`,'50');
+  const v=prompt(`Quantas moedas para @${f.nick}? Você tem ●${wal.c}${myNick==='duende_maycon'?' (sem limite 👑)':' (máx. 100 por dia)'}:`,'50');
   const amount=parseInt(v,10);
   if(!amount||amount<1)return friendProfile(f);
   panel('Enviando…','Um instante.',[],{ic:'🎁',duel:true});
