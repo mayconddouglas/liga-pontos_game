@@ -1661,23 +1661,7 @@ cv.onpointerdown=e=>{
     else{tap={i:o,t:Date.now()};$('msg').textContent='Travada: toque num bloco ou 2x no ponto.'}
     return;
   }
-  // modo tocar-tocar: tocou num ponto, depois no par dele = linha se desenha sozinha
-  if(i>=0&&window._tapSel&&window._tapSel.i===i&&window._tapSel.c!==c&&!done(i)){
-    const from=window._tapSel.c;window._tapSel=null;
-    const prev=new Map([[from,-1]]),q=[from];
-    while(q.length){const a=q.shift();if(a===c)break;
-      for(const d of[1,-1,N,-N]){const b=a+d;
-        if(b<0||b>=N*N||Math.abs(d)===1&&(b/N|0)!==(a/N|0))continue;
-        if(prev.has(b)||rocks.has(b)||walls.has(key(a,b))||arrows.has(b+'>'+a))continue;
-        const e2=endAt(b);if(e2>=0&&e2!==i)continue;
-        if(paths.some((qq,j)=>j!==i&&qq.includes(b)))continue;
-        prev.set(b,a);q.push(b)}}
-    if(prev.has(c)){const path=[];let x=c;while(x>=0){path.unshift(x);x=prev.get(x)}
-      hist.push(before);paths[i]=path;if(i!==last){moves++;last=i}
-      wake();started=true;fx(NOTE(12),.15);buzz([20,30,60]);check();return}
-    $('msg').textContent='Sem caminho livre — arrasta pra desviar.';return;
-  }
-  if(i>=0){window._tapSel={i,c};paths[i]=[c]}
+  if(i>=0)paths[i]=[c];
   else{i=paths.findIndex(p=>p.includes(c));if(i<0)return;paths[i].length=paths[i].indexOf(c)+1}
   hist.push(before);
   if(i!==last){moves++;last=i}
