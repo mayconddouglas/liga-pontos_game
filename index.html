@@ -1676,10 +1676,17 @@ cv.onpointermove=e=>{
   }
   if(drag<0)return;
   const t=cell(e);if(t<0)return;
-  for(let n=0;n<2*N;n++){
+  // arrastar magnético: a linha persegue o dedo, perdoa diagonal e desvia
+  for(let n=0;n<3*N;n++){
     const a=paths[drag][paths[drag].length-1];if(a===t)break;
     const dx=t%N-a%N,dy=(t/N|0)-(a/N|0);
-    if(!step(Math.abs(dx)>=Math.abs(dy)?a+Math.sign(dx):a+Math.sign(dy)*N))break;
+    const cands=[];
+    if(dx)cands.push(a+Math.sign(dx));
+    if(dy)cands.push(a+Math.sign(dy)*N);
+    cands.sort((x,y)=>Math.abs(t%N-x%N)+Math.abs((t/N|0)-(x/N|0))-(Math.abs(t%N-y%N)+Math.abs((t/N|0)-(y/N|0))));
+    let moved=false;
+    for(const c of cands){if(step(c)){moved=true;break}}
+    if(!moved)break;
   }
   check();
 };
