@@ -648,7 +648,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 .tiles>*{padding:10px 6px!important;font-size:.92rem!important}
 @media (max-height:760px){.tiles>*{padding:7px 4px!important;font-size:.85rem!important}#home h1{font-size:1.7rem!important;margin:4px 0!important}}
 #home[hidden],.scr[hidden],[hidden]{display:none!important}
-</style>
+@keyframes lpIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}</style>
 <script>
 // Sentry (monitoramento de erros) — carrega sem travar o jogo; se falhar, segue normal
 (function(){try{
@@ -1219,7 +1219,7 @@ function generate(){
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
 }
 let goldStar=-1,goldBonus=0,variant=0,rushChest=-1;
-function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
+function load(keepClock=false){try{cv.style.animation='none';void cv.offsetWidth;cv.style.animation='lpIn .35s ease'}catch(e){}hintCell=-1;hintColor=-1;hintCells=[];
   if(!duel&&!dailyMode&&!rushMode)variant=(level*37)%64; // tabuleiro fixo da fase: reiniciar nao troca o desenho
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
@@ -1405,7 +1405,7 @@ function render(){
   paths.forEach((p,i)=>{
     if(!p.length)return;
     const isDone=done(i);
-    g.fillStyle=COL[i]+(isDone?'38':'24');
+    g.fillStyle=COL[i]+(isDone?'55':'3a'); // rastro pintado
     p.forEach(c=>g.fillRect(c%N*s+1,(c/N|0)*s+1,s-2,s-2));
   });
   // 5: casas vazias respiram / 8: quase la com brilho de tensao
@@ -2718,6 +2718,7 @@ function odStart(r,name){
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
 const odOpp=()=>od.role?od.host:(od.guest||'aguardando…');
+const eloTxt=()=>window.LP_ELO?LP_ELO(rushBestSc||0):'';
 let lobbyAutoRound=-1;
 function odLobby(){
   // os dois na sala e ninguém jogou: direto pra contagem, sem tela intermediária
@@ -2726,7 +2727,7 @@ function odLobby(){
   }
   const link=`${location.origin}${location.pathname}?duelo=${od.code}`;
   const render=()=>{
-    panel(`Desafio ${od.code}`,`${od.host} × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Os dois jogam o MESMO tabuleiro, ao mesmo tempo, e o tempo fica lacrado até os dois terminarem.`,[
+    panel(`Desafio ${od.code}`,`${od.host} (${eloTxt()}) × ${od.guest||'…'} · Rodada ${od.round} · Placar ${od.hs} × ${od.gs}. ${od.oppDone?'⚡ '+odOpp()+' já terminou a vez dele(a) — falta você!':od.meDone?'🔒 Você já terminou; esperando '+odOpp()+'.':od.guest&&od.guestJoined===false?'⏳ Desafio enviado! Esperando '+od.guest+' aceitar no sino de avisos. Você já pode jogar sua vez.':od.guest?'Vocês dois já estão na sala!':'Mande o link ou o código para a outra pessoa entrar.'} Os dois jogam o MESMO tabuleiro, ao mesmo tempo, e o tempo fica lacrado até os dois terminarem.`,[
       ['▶ Jogar minha vez|mesmo tabuleiro do rival, ao mesmo tempo',odCountdown,'d-easy'],
       ['📤 Compartilhar desafio|manda o link para a outra pessoa',async()=>{
         const txt=`⚔️ Te desafio no Liga Pontos! Entra aí: ${link} (código ${od.code})`;
