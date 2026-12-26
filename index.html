@@ -912,6 +912,7 @@ O nome Liga Pontos, a arte, as músicas e o código são de propriedade da Braze
 <button id="quit">Desistir</button>
 <nav><button id="undo"></button><button id="reset"></button><button id="hint" class="item"></button><button id="addt" class="item"></button><button id="frz" class="item"></button></nav>
 </main>
+<script src="/src/ranking/temporada.js"></script>
 <script type="module" src="/src/supabase-cloud.ts"></script>
 <script>
 const PALETTES=[
@@ -1931,7 +1932,7 @@ function renderRankOpt(){
       return;
     }
     if(!user){
-      b.textContent='🌍 CORRIDA GLOBAL (TOP 20)';
+      b.textContent='🏆 '+(window.LP_TEMPORADA?LP_TEMPORADA.nome().toUpperCase():'CORRIDA')+' · TOP 20';
       sm.textContent='Ranking geral: todos os perfis cadastrados que já jogaram a Corrida. Para entrar nele, faça login com Google e crie seu Nick ID em Amigos.';
       const act=document.createElement('div');act.className='ractions';
       const ref=document.createElement('button');ref.id='r-ref';ref.textContent='↻ Atualizar';ref.onclick=loadRank;
