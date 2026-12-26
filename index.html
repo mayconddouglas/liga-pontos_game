@@ -1739,15 +1739,6 @@ $('reset').onclick=()=>{
   if(rushMode){rushCombo=0;load(true);$('msg').textContent='Tabuleiro limpo! Tempo continua correndo.';return}
   if(aiLevel!==level){aiLevel=level;aiResets=0;aiOffered=false}
   aiResets++;load();
-  // IA adaptativa (Fase A): socorro na frustração, uma vez por fase
-  if(!duel&&!dailyMode&&aiResets>=3&&!aiOffered&&cfg.ai!==false){
-    aiOffered=true;
-    setTimeout(()=>panel('🤖 Precisa de uma mão?','Percebi que essa fase tá pegando. Escolhe uma ajuda, por minha conta:',[
-      ['💡 Dica grátis|revela o caminho de uma cor',()=>{hints++;save('lp-hints',hints);show('game');$('hint').click()},'d-easy'],
-      ...(noClock()?[]:[['⏱ +30 segundos grátis|mais tempo no cronômetro',()=>{wal.t++;saveWal();show('game');$('addt').click()},'d-med']]),
-      ['Não, eu consigo! 💪',()=>show('game'),'d-sub']
-    ],{ic:'🤖',duel:true}),350);
-  }
 };
 
 
