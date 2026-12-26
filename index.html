@@ -1078,7 +1078,7 @@ function checkAch(){
 }
 ensureCosCfg();applyPalette();
 // vibração só em aparelhos de toque; a força muda a duração dos pulsos
-const canVib=!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
+const canVib=typeof navigator.vibrate==='function';
 const buzz=p=>cfg.vib&&canVib&&navigator.vibrate([].concat(p).map((t,i)=>i%2?t:Math.round(t*[.6,1.3,3][cfg.vp-1])));
 const right=j=>{const p=paths[j].join();return p===sol[j].join()||p===[...sol[j]].reverse().join()};
 
@@ -1493,7 +1493,7 @@ function render(){
   });
   // mira luminosa na ponta da linha sendo arrastada (ajuda quando o dedo cobre o bloco)
   if(drag>=0&&paths[drag]&&paths[drag].length){
-    const tip=paths[drag][paths[drag].length-1],[tx,ty]=xy(tip),rad=s*(cfg.anim?.46+.06*Math.sin(now/80):.46);
+    const tip=paths[drag][paths[drag].length-1],[tx,ty]=xy(tip),rad=s*(cfg.anim?.52+.10*Math.sin(now/70):.46);
     g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(tx-rad,ty-rad,rad*2,rad*2);
   }
   // guia animada nas fases 1 a 3
@@ -1678,7 +1678,7 @@ function step(c){
   }
   const nowTick=performance.now();
   if(nowTick-lastTick>65){lastTick=nowTick;fx(NOTE(Math.min(18,p.length+drag*2)),.035)}
-  buzz(15);collectChest();return true;
+  buzz(25);collectChest();return true;
 }
 cv.onpointerdown=e=>{
   const c=cell(e);if(c<0||won)return;
