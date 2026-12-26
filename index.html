@@ -3025,6 +3025,8 @@ async function refreshBell(){
     fb.style.background='#22c55e';
   }catch(e){}
 }
+function logHist(txt){cfg.hist=(cfg.hist||[]);cfg.hist.unshift({t:Date.now(),txt});cfg.hist=cfg.hist.slice(0,30);save('lp-cfg',JSON.stringify(cfg));dirty()}
+function fmtData(t){const d=new Date(t);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 async function openNotifs(){
   const user=window.lpCloud&&window.lpCloud.currentUser;
   if(!user){
@@ -3066,9 +3068,10 @@ async function openNotifs(){
         }catch(e){socErr(e)}
       },'d-med']);
     }
+    (cfg.hist||[]).slice(0,15).forEach(it=>btns.push([`${it.txt}|${fmtData(it.t)}`,null,'d-head']));
     btns.push(['Voltar',()=>{refreshBell();show('home')},'d-sub']);
     if((n.aceitas||[]).length)window.lpCloud.notificationsSeen().then(refreshBell).catch(()=>{});
-    panel('Avisos 🔔',(n.total?'':'Nenhuma notificação por aqui. Pedidos de amizade, desafios de duelo e presentes de moedas aparecem neste painel.'),btns,{ic:'🔔',duel:true});
+    panel('Avisos 🔔',((n.total||(cfg.hist||[]).length)?'Suas informações recentes, com data e hora:':'Nenhuma notificação por aqui. Pedidos de amizade, desafios de duelo e presentes de moedas aparecem neste painel.'),btns,{ic:'🔔',duel:true});
     refreshBell();
   }catch(e){socErr(e)}
 }
