@@ -718,6 +718,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <div class="scr" id="map" hidden>
 <div class="mtop"><div class="minner">
 <div class="mhead"><button id="back" aria-label="Início">‹</button><div class="mtit"><b id="world"></b><small id="wrange"></small></div><button id="mjump" aria-label="Ir para fase atual">◎</button></div>
+<canvas id="planet-cv" width="360" height="150" style="width:100%;max-width:360px;display:block;margin:0 auto;image-rendering:pixelated"></canvas>
 <div class="mstats"><span id="wclear"></span><span id="wstars"></span></div>
 <div class="mbar"><i id="wbar"></i></div>
 <div class="mnav"><button id="wp">‹ Mundo</button><button id="wn">Mundo ›</button></div>
@@ -913,6 +914,7 @@ O nome Liga Pontos, a arte, as músicas e o código são de propriedade da Braze
 <nav><button id="undo"></button><button id="reset"></button><button id="hint" class="item"></button><button id="addt" class="item"></button><button id="frz" class="item"></button></nav>
 </main>
 <script src="/ranking/temporada.js"></script>
+<script src="/fases/planetas.js"></script>
 <script type="module" src="/src/supabase-cloud.ts"></script>
 <script>
 const PALETTES=[
@@ -2243,7 +2245,9 @@ function openMap(p=(level-1)/20|0){
   endRush();
   page=p;const w=world(p*20+1),startL=p*20+1,endL=startL+19;
   $('map').style.setProperty('--mtint',w[1]);
-  $('world').textContent=`Mundo ${p+1} · ${w[0]}`;
+  const _pl=window.LP_PLANETA_DE?LP_PLANETA_DE(startL):null;
+  $('world').textContent=_pl?`${_pl.emoji} ${_pl.nome}${_pl.galaxia>1?' · Galáxia '+_pl.galaxia:''}`:`Mundo ${p+1} · ${w[0]}`;
+  const _pcv=$('planet-cv');if(_pcv&&window.LP_DESENHA_PLANETA){cancelAnimationFrame(window._plRaf);const _draw=t=>{if($('map').hidden)return;LP_DESENHA_PLANETA(_pcv,best,t);window._plRaf=requestAnimationFrame(_draw)};window._plRaf=requestAnimationFrame(_draw)}
   $('wrange').textContent=`Fases ${startL}–${endL}`;
   $('wp').disabled=!p;
   let cleared=0,stars=0;
