@@ -2611,14 +2611,14 @@ const quitDuel=()=>{endDuel();level=best;load();show('home')};
 function openDuel(){
   endRush();
   score=[0,0];
-  panel('Duelo justo','Tabuleiros diferentes, mesma dificuldade — ninguém copia ninguém. O tempo fica lacrado até os dois terminarem. Jogada extra +2s · desfazer +1s.',[
+  panel('Duelo justo ⚔️','O MESMO tabuleiro pros dois, ao mesmo tempo — ninguém vê o jogo do outro. O tempo fica lacrado até os dois terminarem. Jogada extra +2s · desfazer +1s.'+(window.LP_ELO?' Sua divisão: '+LP_ELO(rushBestSc||0)+'.':''),[
     ['🌐 ONLINE — CADA UM NO SEU CELULAR',null,'d-head'],
     ['Criar desafio|gera um link para mandar no WhatsApp',onlineCreate,'d-easy'],
     ['Entrar com código|recebeu um desafio? digite o código',()=>onlineJoin(),'d-med'],
     ['📱 MESMO CELULAR — PASSA E JOGA',null,'d-head'],
-    ['Fácil · 4×4|pra aquecer',()=>newRound(1),'d-easy'],
-    ['Médio · 6×6|o clássico',()=>newRound(9),'d-med'],
-    ['Difícil · 9×9|só para os bravos',()=>newRound(21),'d-hard'],
+    ['🌊 Fácil · 4×4|pra aquecer',()=>newRound(1),'d-easy'],
+    ['🔥 Médio · 6×6|o clássico',()=>newRound(9),'d-med'],
+    ['💀 Difícil · 9×9|só para os bravos',()=>newRound(21),'d-hard'],
     ['Voltar',()=>show('home'),'d-sub']
   ],{ic:'⚔️',duel:true});
 }
@@ -2695,8 +2695,8 @@ const odErr=e=>panel('Ops!',/sala cheia/.test(e.message||'')?'Essa sala já tem 
 function onlineCreate(){odName(name=>{
   panel('Criar desafio',`Beleza, ${name}! Escolha a dificuldade. Você recebe um código e um link para mandar para quem vai duelar com você — cada um joga no seu celular, sem precisar de login.`,[
     ['Fácil · 4×4|partida rapidinha',()=>odDoCreate(name,1),'d-easy'],
-    ['Médio · 6×6|o clássico',()=>odDoCreate(name,9),'d-med'],
-    ['Difícil · 9×9|só para os bravos',()=>odDoCreate(name,21),'d-hard'],
+    ['🔥 Médio · 6×6|o clássico',()=>odDoCreate(name,9),'d-med'],
+    ['💀 Difícil · 9×9|só para os bravos',()=>odDoCreate(name,21),'d-hard'],
     ['Voltar',openDuel,'d-sub']
   ],{ic:'🌐',duel:true});
 })}
@@ -3006,8 +3006,8 @@ function friendProfile(f){
 function challengeFriend(f){
   panel(`Desafiar @${f.nick}`,'Escolha a dificuldade. O desafio aparece no sino de avisos dele(a) — sem precisar mandar link.',[
     ['Fácil · 4×4|partida rapidinha',()=>doChallenge(f,1),'d-easy'],
-    ['Médio · 6×6|o clássico',()=>doChallenge(f,9),'d-med'],
-    ['Difícil · 9×9|só para os bravos',()=>doChallenge(f,21),'d-hard'],
+    ['🔥 Médio · 6×6|o clássico',()=>doChallenge(f,9),'d-med'],
+    ['💀 Difícil · 9×9|só para os bravos',()=>doChallenge(f,21),'d-hard'],
     ['Voltar',()=>friendProfile(f),'d-sub']
   ],{ic:'⚔️',duel:true});
 }
