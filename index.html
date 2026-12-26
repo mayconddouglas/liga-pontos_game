@@ -966,8 +966,8 @@ function push(){
     if(cloudDoc!==target||!window.lpCloud)return;
     await window.lpCloud.writeSave(target.uid,payload,target.exists);
     target.exists=true;lastSig=sig;
-    note('Jogo salvo na sua conta ✓');
-  }).catch(e=>{console.error('save',e);lastSig='';setTimeout(push,4000);note('Salvando na conta… tentando de novo')});
+    window.__saveTry=0;note('✓ Salvo na sua conta');
+  }).catch(e=>{console.error('save',e);lastSig='';window.__saveTry=(window.__saveTry||0)+1;if(window.__saveTry>=5){note('⚠️ Não salvou na conta. Entra com Google de novo.')}else{setTimeout(push,4000);note('Salvando na conta… tentativa '+window.__saveTry+'/5')}});
 }
 let wal={c:0,t:0,f:0},frozen=0;
 try{Object.assign(wal,JSON.parse(localStorage.getItem('lp-wal')))}catch(e){}
@@ -3569,7 +3569,7 @@ async function sync(user){
     }
     cloudDoc={uid:user.uid,exists:!!(res&&res.exists)};
     lastSig=JSON.stringify({card,slot,best,hints,got,wal,cfg});
-    note('Jogo salvo na sua conta ✓');
+    window.__saveTry=0;note('✓ Salvo na sua conta');
     if(d?d.t<start:hasProgress()||card.some(c=>c)){lastSig='';push()}
     if(typeof autoPublish==='function')setTimeout(autoPublish,1200);
   }catch(e){if(run===syncRun)note('Salvo só neste aparelho.')}
