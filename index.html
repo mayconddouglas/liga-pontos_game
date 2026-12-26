@@ -2948,11 +2948,22 @@ async function openFriends(){
     if((friends||[]).length)mk('div','text-align:left;color:#ffd54f;font-size:11px;letter-spacing:2px;margin-top:4px','SEUS AMIGOS');
     else mk('div','color:#c9d4ff;font-size:13px;padding:6px 2px','Ainda sem amigos por aqui — adicione pelo @nick ou mande o seu para a pessoa te adicionar.');
     (friends||[]).forEach(f=>{
-      const row=mk('button','display:flex;align-items:center;gap:11px;width:100%;background:#14143c;border:2px solid #2c2f6e;border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;box-shadow:none',
-        `<span style="position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-transform:uppercase">${f.nick[0]}<i style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid #14143c;background:${f.online?'#22c55e':'#6b7280'}"></i></span>
-         <span style="flex:1;min-width:0"><b style="color:#fff;font-size:14px">@${f.nick}</b><br><small style="color:#9fb4ff;font-size:11.5px">${f.online?'🟢 online agora':vistoTxt(f.visto)}</small></span>
-         <span style="text-align:right;color:#ffe600;font-size:12px;line-height:1.5">${window.LP_PLANETA_DE?LP_PLANETA_DE(f.fase).emoji+' '+LP_PLANETA_DE(f.fase).nome.replace('Planeta ',''):''}<br>Fase ${f.fase} · ★ ${f.estrelas}<br><small>⚔️ desafiar · 🎁 moedas</small></span>`);
-      row.onclick=()=>friendProfile(f);
+      const pl=window.LP_PLANETA_DE?LP_PLANETA_DE(f.fase):{emoji:'🪐',nome:'Planeta',faseNoPlaneta:1,total:20,cor:'#7a00e6'};
+      const pct=Math.round((pl.faseNoPlaneta-1)/pl.total*100);
+      const row=mk('div','background:linear-gradient(135deg,#1b1b4d,#0d0d2e);border:3px solid #ffd54f;border-radius:16px;padding:12px;box-shadow:0 4px 0 #000',
+        `<div style="display:flex;align-items:center;gap:12px">
+         <span style="font-size:38px">${pl.emoji}</span>
+         <span style="flex:1;min-width:0"><b style="color:#fff;font-size:16px">@${f.nick}</b><br>
+         <small style="color:#9fb4ff">${f.online?'🟢 online agora':vistoTxt(f.visto)} · ${pl.nome}</small></span>
+         <span style="text-align:right;color:#ffe600;font-weight:800">Fase ${f.fase}<br>★ ${f.estrelas}</span></div>
+         <div style="height:8px;background:#222;border-radius:4px;margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${pl.cor}"></i></div>
+         <div style="display:flex;gap:8px">
+         <button data-act="duel" style="flex:1;background:#e60012;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer">⚔️ Desafiar</button>
+         <button data-act="gift" style="flex:1;background:#d98a00;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer">🎁 Moedas</button>
+         <button data-act="perfil" style="flex:1;background:#25255a;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer">👀 Perfil</button></div>`);
+      row.querySelector('[data-act=perfil]').onclick=()=>friendProfile(f);
+      row.querySelector('[data-act=duel]').onclick=()=>friendProfile(f);
+      row.querySelector('[data-act=gift]').onclick=()=>friendProfile(f);
     });
     const add=mk('button','width:100%;background:#d98a00;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer','➕ Adicionar amigo');
     add.onclick=friendAdd;
