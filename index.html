@@ -2932,7 +2932,7 @@ async function openFriends(){
       return;
     }
     const [friends,reqs]=await Promise.all([window.lpCloud.friendList(),window.lpCloud.friendRequests()]);
-    panel('Amigos 👥',`Você é @${myNick}`,[['Voltar',()=>show('home'),'d-sub']],{ic:'👥',duel:true});
+    panel('Amigos 👥',`@${myNick} · ${window.LP_ELO?LP_ELO(rushBestSc||0):''} · Fase ${best} · ★ ${Object.values(got).reduce((a,n)=>a+n,0)} · Recorde Corrida ${rushBestSc}`,[['Voltar',()=>show('home'),'d-sub']],{ic:'👥',duel:true});
     const db=$('db');db.innerHTML='';
     const mk=(tag,css,html)=>{const el=document.createElement(tag);el.style.cssText=css;if(html!=null)el.innerHTML=html;db.append(el);return el};
     (reqs||[]).forEach(n=>{
@@ -2951,7 +2951,7 @@ async function openFriends(){
       const row=mk('button','display:flex;align-items:center;gap:11px;width:100%;background:#14143c;border:2px solid #2c2f6e;border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;box-shadow:none',
         `<span style="position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-transform:uppercase">${f.nick[0]}<i style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid #14143c;background:${f.online?'#22c55e':'#6b7280'}"></i></span>
          <span style="flex:1;min-width:0"><b style="color:#fff;font-size:14px">@${f.nick}</b><br><small style="color:#9fb4ff;font-size:11.5px">${f.online?'🟢 online agora':vistoTxt(f.visto)}</small></span>
-         <span style="text-align:right;color:#ffe600;font-size:12px;line-height:1.5">Fase ${f.fase}<br>★ ${f.estrelas}</span>`);
+         <span style="text-align:right;color:#ffe600;font-size:12px;line-height:1.5">${window.LP_PLANETA_DE?LP_PLANETA_DE(f.fase).emoji+' '+LP_PLANETA_DE(f.fase).nome.replace('Planeta ',''):''}<br>Fase ${f.fase} · ★ ${f.estrelas}<br><small>⚔️ desafiar · 🎁 moedas</small></span>`);
       row.onclick=()=>friendProfile(f);
     });
     const add=mk('button','width:100%;background:#d98a00;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer','➕ Adicionar amigo');
