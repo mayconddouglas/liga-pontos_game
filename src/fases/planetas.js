@@ -19,9 +19,10 @@ window.LP_DESENHA_PLANETA=(cv,fase,t)=>{
   const luz=1-(x+R)/(2*R)*.7-(y+R)/(2*R)*.3;
   const rot=Math.sin((x+t/900)*.05)*.5+.5;
   ctx.globalAlpha=.35+luz*.65;
-  ctx.fillStyle=rot>.62?p.cor2:p.cor;
+  ctx.fillStyle=rot>.78?'rgba(255,255,255,.85)':rot>.55?p.cor2:p.cor; // nuvens + continentes
   ctx.fillRect(cx+x,cy+y,px,px)}
- ctx.globalAlpha=1;
+ ctx.globalAlpha=.5;ctx.strokeStyle=p.cor2;ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(cx,cy,R+3,0,6.28);ctx.stroke();ctx.globalAlpha=1; // atmosfera
  if(fase%10===0){ctx.strokeStyle='#ffd700';ctx.lineWidth=5;
   ctx.beginPath();ctx.ellipse(cx,cy,R*1.45,R*.38,-.25,0,6.28);ctx.stroke()}
 };
