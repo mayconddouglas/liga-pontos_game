@@ -1669,7 +1669,7 @@ function step(c){
   if(own>=0){p.length=own+1;return true}
   const e=endAt(c);
   if(done(drag)||(e>=0&&e!==drag))return false;
-  if(paths.some((q,i)=>i!==drag&&q.includes(c)&&done(i)))return false;
+  // cruzar quebra a linha cruzada no ponto do cruzamento
   paths.forEach((q,i)=>{const j=q.indexOf(c);if(i!==drag&&j>=0)q.length=j});
   p.push(c);
   if(cfg.anim&&rings.length<8){
