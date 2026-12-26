@@ -967,7 +967,7 @@ function push(){
     await window.lpCloud.writeSave(target.uid,payload,target.exists);
     target.exists=true;lastSig=sig;
     note('Jogo salvo na sua conta ✓');
-  }).catch(()=>note('Não consegui salvar na conta. Salvo só neste aparelho.'));
+  }).catch(e=>{console.error('save',e);lastSig='';setTimeout(push,4000);note('Salvando na conta… tentando de novo')});
 }
 let wal={c:0,t:0,f:0},frozen=0;
 try{Object.assign(wal,JSON.parse(localStorage.getItem('lp-wal')))}catch(e){}
