@@ -22,3 +22,5 @@ Codigo principal: index.html (liga tudo) + src/supabase-cloud.ts (integracao).
 - testes/ testes automaticos
 
 Regra: modificacao nova entra na pasta do assunto e e ligada no codigo principal, sem mudar o comportamento do jogo.
+
+Regra do Maycon (2026-12-26): toda modificacao pedida no jogo e editada dentro da pasta do assunto e ligada no codigo principal.
