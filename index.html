@@ -1223,13 +1223,13 @@ function load(keepClock=false){hintCell=-1;hintColor=-1;hintCells=[];
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
   goldStar=-1;goldBonus=0;
-  if(!duel&&!dailyMode&&!rushMode&&level>3&&Math.random()<.35){
+  if(!duel&&!dailyMode&&!rushMode&&level>3&&((level*2654435761>>>0)%100)<35){ // estrela fixa da fase
     const ends=new Set(sol.flatMap(q=>[q[0],q[q.length-1]]));
     const free=[];for(let c=0;c<N*N;c++)if(!rocks.has(c)&&!ends.has(c))free.push(c);
     if(free.length){
-      goldStar=free[Math.random()*free.length|0];
-      const r=Math.random();
-      goldBonus=r<.05?100:r<.30?25+(Math.random()*16|0):10+(Math.random()*11|0);
+      goldStar=free[(level*97)%free.length];
+      const r=((level*40503>>>0)%100)/100;
+      goldBonus=r<.05?100:r<.30?25+(level%16):10+(level%11);
     }
   }paths=sol.map(()=>[]);won=false;drag=-1;press=null;moves=0;last=-1;used=false;t0=Date.now();linked=0;hist=[];rings=[];sparks=[];
   if(!keepClock){left=limit();started=false;frozen=0;lastSec=0}
