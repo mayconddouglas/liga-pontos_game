@@ -1859,6 +1859,7 @@ function finishRush(){
   rushActive=false;won=true;left=0;drag=-1;press=null;paint();
   const prevBest=rushBestSc;
   if(rushScore>rushBestSc){rushBestSc=rushScore;try{localStorage.setItem('lp-rush-best-sc',rushBestSc)}catch(e){}}
+  try{const mk=window.LP_TEMPORADA?LP_TEMPORADA.mesKey():'';const mb=+localStorage.getItem('lp-rush-mes-'+mk)||0;if(rushScore>mb)localStorage.setItem('lp-rush-mes-'+mk,rushScore)}catch(e){}
   if(rushCleared>rushBestSt){rushBestSt=rushCleared;try{localStorage.setItem('lp-rush-best-st',rushBestSt)}catch(e){}}
   if(rushMaxCombo>rushBestCb){rushBestCb=rushMaxCombo;try{localStorage.setItem('lp-rush-best-cb',rushBestCb)}catch(e){}}
   rushIsRec=rushScore>0&&rushScore>prevBest;
