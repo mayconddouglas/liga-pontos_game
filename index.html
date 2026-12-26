@@ -797,6 +797,9 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <div class="crow"><div class="clabel"><b>Animações</b><small>Partículas, brilho e pulo</small></div><button id="anim" class="ctog"></button></div>
 <div class="crow"><div class="clabel"><b>Modo daltônico</b><small>Símbolos junto aos números</small></div><button id="blind" class="ctog"></button></div>
 </section>
+<section class="ccard"><div class="ctit">💾 MEUS DADOS</div>
+<button id="exportbtn" style="width:100%;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer;margin-bottom:8px">⬇️ Exportar meu progresso</button>
+<button id="delaccbtn" style="width:100%;background:#7f1d1d;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">🗑️ Apagar minha conta</button></section>
 <section class="ccard" id="install-card" hidden>
 <div class="ctit">⬇️ INSTALAR O JOGO</div>
 <p class="cdesc">Salve o Liga Pontos na tela inicial do celular: abre igual app, em tela cheia e funciona sem internet.</p>
@@ -2360,6 +2363,8 @@ function cfgUI(persist=false){
 }
 const openCfg=f=>{from=f;$('wipe').textContent='Zerar progresso';$('wipe').classList.remove('armed');cfgUI(false);draw();show('cfg')};
 $('homecfg').onclick=()=>openCfg('home');$('ok').onclick=$('cfgback').onclick=()=>show(from);
+$('exportbtn').onclick=()=>{const data=JSON.stringify({best,got,wal,cfg,hist:cfg.hist||[]},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='liga-pontos-progresso.json';a.click()};
+$('delaccbtn').onclick=()=>panel('Apagar conta? 🗑️','Isso apaga seu progresso deste aparelho. Na conta Google, peça a exclusão pelo e-mail da privacidade. Continuar?', [['Sim, apagar deste aparelho',()=>{localStorage.clear();location.reload()},'d-hard'],['Cancelar',()=>show('cfg'),'d-sub']],{ic:'🗑️',duel:true});
 ['vib','anim','blind'].forEach(k=>$(k).onclick=()=>{cfg[k]=!cfg[k];cfgUI(true);draw()});
 $('mv').oninput=e=>{cfg.mv=+e.target.value;if(mg)mg.gain.value=cfg.mv/70;cfgUI(true)};
 $('vp').oninput=e=>{cfg.vp=+e.target.value;cfgUI(true);buzz(60)};
