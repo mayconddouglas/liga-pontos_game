@@ -2081,7 +2081,7 @@ function renderRankList(){
 let autoPubAt=0;
 async function autoPublish(){
   const user=window.lpCloud&&window.lpCloud.currentUser;
-  if(!user||Date.now()-autoPubAt<60000)return;
+  if(!user||Date.now()-autoPubAt<5000)return;
   try{if(localStorage.getItem('lp-rank-off')==='1')return}catch(e){}
   autoPubAt=Date.now();
   try{
@@ -2094,7 +2094,8 @@ async function autoPublish(){
   }catch(e){}
 }
 async function loadRank(){
-  autoPublish();
+  try{push();await chain}catch(e){}
+  await autoPublish();
   if(!rNick&&window.lpCloud&&window.lpCloud.currentUser&&window.lpCloud.profileMe){
     try{const me=await window.lpCloud.profileMe();if(me&&me.nick){rNick=me.nick;try{localStorage.setItem('lp-nick',rNick)}catch(e){}}}catch(e){}
   }
