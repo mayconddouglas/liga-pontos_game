@@ -1759,13 +1759,20 @@ $('reset').onclick=()=>{
 };
 
 
+let hintPick=null;
 $('hint').onclick=()=>{
   if(won)return;
+  if(!rushMode&&hintPick===null){
+    const btns=sol.map((_,j)=>done(j)?null:[`● Cor ${j+1}|dica desta cor`,()=>{hintPick=j;$('hint').click()},'d-easy']).filter(Boolean);
+    btns.push(['Cancelar',()=>show('game'),'d-sub']);
+    panel('💡 Dica de qual cor?','Escolhe a cor que tu quer ajuda:',btns,{ic:'💡',duel:true});
+    return;
+  }
   const right=j=>{const p=paths[j].join();return p===sol[j].join()||p===[...sol[j]].reverse().join()};
   const hitsDone=j=>{const s=new Set(sol[j]);return paths.some((p,k)=>k!==j&&done(k)&&p.some(c=>s.has(c)))};
   // prioriza uma cor ainda não ligada que não quebre nenhuma linha já feita
-  let i=-1;
-  if(last>=0&&!done(last)&&!hitsDone(last))i=last;
+  let i=hintPick!==null?hintPick:-1;hintPick=null;
+  if(i<0&&last>=0&&!done(last)&&!hitsDone(last))i=last;
   if(i<0)i=sol.findIndex((_,j)=>!done(j)&&!hitsDone(j));
   if(i<0&&last>=0&&!done(last))i=last;
   if(i<0)i=sol.findIndex((_,j)=>!done(j));
