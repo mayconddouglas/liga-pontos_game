@@ -1491,6 +1491,7 @@ function render(){
   });
   // paredes temáticas por cima das células, mas antes dos pinos
   walls.forEach(k=>{const[a,b]=k.split('-').map(Number);drawWall(a,b,s,wi,T,now)});
+  if(window._hintMode){sol.forEach((s2,j)=>{if(done(j))return;s2.filter((c,ix)=>ix===0||ix===s2.length-1).forEach(c=>{const[bx,by]=xy(c);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.4+.6*Math.abs(Math.sin(now/220));g.beginPath();g.arc(bx,by,s*.48,0,7);g.stroke();g.restore()})})}
   hintCells.forEach((hc,hi)=>{const[hx,hy]=xy(hc);g.save();g.strokeStyle='#ffe600';g.lineWidth=4;g.globalAlpha=.55+.45*Math.sin(now/140+hi);g.strokeRect(hx-s*.42,hy-s*.42,s*.84,s*.84);
     g.fillStyle='#ffe600';g.font=`900 ${s*.42}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(hi+1,hx,hy);g.restore()});
   // blocos terminais com realce quando ativos/concluídos
@@ -1700,7 +1701,7 @@ function step(c){
 cv.onpointerdown=e=>{
   const c=cell(e);if(c<0||won)return;
   if(window._hintMode){window._hintMode=false;let hi=endAt(c);if(hi<0)hi=paths.findIndex(p=>p.includes(c));
-    if(hi>=0&&!done(hi)){hintPick=hi;$('hint').click()}else $('msg').textContent='💡 Dica cancelada.';
+    if(hi>=0&&!done(hi)){hintPick=hi;hintColor=hi;$('hint').click()}else $('msg').textContent='💡 Dica cancelada.';
     return}
   let i=endAt(c);
   const before=paths.map(p=>[...p]);
@@ -1768,7 +1769,7 @@ $('hint').onclick=()=>{
   if(!rushMode&&hintPick===null&&hintColor>=0){hintPick=hintColor}
   if(!rushMode&&hintPick===null){
     window._hintMode=true;
-    $('msg').textContent='💡 Toque no ponto da cor que tu quer ajuda!';
+    $('msg').textContent='💡 Toque no número da cor que tu quer ligar!';
     buzz(30);draw();return;
   }
   const right=j=>{const p=paths[j].join();return p===sol[j].join()||p===[...sol[j]].reverse().join()};
