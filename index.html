@@ -1769,8 +1769,9 @@ $('reset').onclick=()=>{
 let hintPick=null;
 $('hint').onclick=()=>{
   if(won)return;
-  if(!rushMode&&hintPick===null&&hintColor>=0){hintPick=hintColor}
-  if(!rushMode&&hintPick===null){
+  if(hintPick===null&&hintColor>=0){hintPick=hintColor}
+  if(hintPick===null){
+    if(rushMode&&rushInv.h<1){$('msg').textContent='Sem dicas. Pegue um baú 🧰 no tabuleiro para liberar!';return}
     window._hintMode=true;
     $('msg').textContent='💡 Toque no número da cor que tu quer ligar!';
     buzz(30);draw();return;
