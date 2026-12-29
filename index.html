@@ -1058,7 +1058,12 @@ const ACHS=[
   {id:'st30',ic:'🏆',name:'Um Mês Inteiro',desc:'Sequência de 30 dias',prize:500,max:30,val:()=>Math.min(30,Math.max(liveStreak(),cfg.bstr))},
   {id:'d30',ic:'🎖️',name:'Veterano Diário',desc:'Conclua 30 Fases do Dia',prize:300,max:30,val:()=>Math.min(30,cfg.dcnt)},
   {id:'r25',ic:'☄️',name:'Meteoro',desc:'Vença 25 fases numa Corrida',prize:400,max:25,val:()=>Math.min(25,rushBestSt)},
-  {id:'rp50k',ic:'🥇',name:'Cinquenta Mil!',desc:'Faça 50.000 pts na Corrida',prize:500,max:50000,val:()=>Math.min(50000,rushBestSc)}
+  {id:'rp50k',ic:'🥇',name:'Cinquenta Mil!',desc:'Faça 50.000 pts na Corrida',prize:500,max:50000,val:()=>Math.min(50000,rushBestSc)},
+  {id:'planet1',ic:'🪐',name:'Viajante',desc:'Complete um planeta inteiro (20 fases)',prize:150,max:20,val:()=>Math.min(20,Object.keys(got).filter(k=>+k<=20).length)},
+  {id:'gold10',ic:'⭐',name:'Caçador de Estrelas',desc:'Colete 10 estrelas douradas',prize:200,max:10,val:()=>Math.min(10,cfg.gold|0)},
+  {id:'r20',ic:'⚡',name:'Relâmpago',desc:'Vença 20 etapas numa Corrida',prize:250,max:20,val:()=>Math.min(20,rushBestSt)},
+  {id:'duel10',ic:'⚔️',name:'Duelista',desc:'Vença 10 duelos',prize:250,max:10,val:()=>Math.min(10,cfg.duelWins|0)},
+  {id:'nohint20',ic:'💡',name:'Sem Ajuda',desc:'Vença 20 fases sem usar dica',prize:200,max:20,val:()=>Math.min(20,cfg.noHint|0)}
 ];
 let toastTimer,toastQ=[];
 function showToast(ic,tit,sub){
@@ -1658,7 +1663,7 @@ function check(){
       best=Math.max(best,level+1);party();
       try{const wk=new Date().toISOString().slice(0,4)+'-W'+Math.ceil(((new Date()-new Date(new Date().getFullYear(),0,1))/864e5+1)/7);
       if(!cfg.week||cfg.week.k!==wk)cfg.week={k:wk,wins:0,claimed:[]};
-      cfg.week.wins++;save('lp-cfg',JSON.stringify(cfg))}catch(e){}
+      cfg.week.wins++;if(goldStar>=0)cfg.gold=(cfg.gold|0)+1;if(!used)cfg.noHint=(cfg.noHint|0)+1;save('lp-cfg',JSON.stringify(cfg))}catch(e){}
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
       $('msg').textContent=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)} em ${secs}s e ${moves} jogadas${prize?' · +1 dica':''}${gain?` · +${gain} moedas`:''}${goldStar>=0&&level>=best-1?` · ⭐ +${goldBonus}● da estrela`:''}`;
@@ -2882,6 +2887,7 @@ function odResult(st){
     const w=aH===aG?-1:aH<aG?0:1;
     const f=t=>t===Infinity?'desistiu':(t/1000).toFixed(1).replace('.',',')+'s';
     const line=(nm,t,m,u,i,a)=>`${nm}: ${a!==Infinity&&a>t?`${f(t)} +${((a-t)/1000).toFixed(0)}s penalidade (${m} jogadas, ${u} desfazer) = ${f(a)}`:f(a)}`;
+    if(w===od.role&&window._duelCounted!==od.code+':'+st.round){window._duelCounted=od.code+':'+st.round;cfg.duelWins=(cfg.duelWins|0)+1;save('lp-cfg',JSON.stringify(cfg));checkAch()}
     panel(w<0?'Empate!':w===od.role?'🏆 Você venceu!':`${w?st.guest_name:st.host_name} venceu!`,
       `${line(st.host_name,st.host_time,st.host_moves,st.host_undos,st.host_ideal,aH)} · ${line(st.guest_name,st.guest_time,st.guest_moves,st.guest_undos,st.guest_ideal,aG)}`,[
       ['↻ Revanche',odRematch,'d-easy'],
