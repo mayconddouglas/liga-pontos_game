@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# segredos e lixo
+*.pem
+*.key
+*credentials*
+*secret*
+public/assets/aistudio/
