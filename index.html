@@ -1699,6 +1699,9 @@ function step(c){
 }
 cv.onpointerdown=e=>{
   const c=cell(e);if(c<0||won)return;
+  if(window._hintMode){window._hintMode=false;let hi=endAt(c);if(hi<0)hi=paths.findIndex(p=>p.includes(c));
+    if(hi>=0&&!done(hi)){hintPick=hi;$('hint').click()}else $('msg').textContent='💡 Dica cancelada.';
+    return}
   let i=endAt(c);
   const before=paths.map(p=>[...p]);
   const m=i<0?paths.findIndex(p=>p.includes(c)):-1;
@@ -1763,10 +1766,9 @@ let hintPick=null;
 $('hint').onclick=()=>{
   if(won)return;
   if(!rushMode&&hintPick===null){
-    const btns=sol.map((_,j)=>done(j)?null:[`● Cor ${j+1}|dica desta cor`,()=>{hintPick=j;$('hint').click()},'d-easy']).filter(Boolean);
-    btns.push(['Cancelar',()=>show('game'),'d-sub']);
-    panel('💡 Dica de qual cor?','Escolhe a cor que tu quer ajuda:',btns,{ic:'💡',duel:true});
-    return;
+    window._hintMode=true;
+    $('msg').textContent='💡 Toque no ponto da cor que tu quer ajuda!';
+    buzz(30);draw();return;
   }
   const right=j=>{const p=paths[j].join();return p===sol[j].join()||p===[...sol[j]].reverse().join()};
   const hitsDone=j=>{const s=new Set(sol[j]);return paths.some((p,k)=>k!==j&&done(k)&&p.some(c=>s.has(c)))};
