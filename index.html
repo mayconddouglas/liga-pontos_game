@@ -2545,12 +2545,15 @@ function openCard(msg,kind){
   show('card');
 }
 function openSlot(i){openCard(`Gerencie o cartão ${i+1} abaixo.`)}
+function lpSig(s){let x=5381;const k='brazeo-lp-2026';for(let i=0;i<s.length;i++)x=((x*33)^s.charCodeAt(i)^k.charCodeAt(i%k.length))>>>0;return x.toString(36)}
 function parseCode(str){
-  const d=JSON.parse(atob(str.trim()));
+  const parts=str.trim().split('.');
+  if(parts.length!==3||parts[0]!=='LP2'||lpSig(parts[1])!==parts[2])throw 0;
+  const d=JSON.parse(atob(parts[1]));
   if(!(d&&typeof d==='object'&&!Array.isArray(d)))throw 0;
   if(!(d.s&&typeof d.s==='object'&&!Array.isArray(d.s)))throw 0;
   const w={c:0,t:0,f:0,...(d.w&&typeof d.w==='object'?d.w:{})};
-  if(!(Number.isInteger(d.b)&&d.b>0&&d.b<1e5&&Number.isInteger(d.h)&&d.h>=0&&d.h<1e4&&Object.values(d.s).every(n=>[1,2,3].includes(n))&&Object.values(w).every(n=>Number.isInteger(n)&&n>=0&&n<1e7)))throw 0;
+  if(!(Number.isInteger(d.b)&&d.b>0&&d.b<2000&&Number.isInteger(d.h)&&d.h>=0&&d.h<1000&&Object.values(d.s).every(n=>[1,2,3].includes(n))&&Object.values(w).every(n=>Number.isInteger(n)&&n>=0&&n<100000)))throw 0;
   return {b:d.b,h:d.h,w,s:d.s,d:Number.isFinite(d.d)&&d.d>=0?d.d:Date.now()};
 }
 function copyText(txt,onOk){
@@ -2597,7 +2600,7 @@ function openCode(mode='exp'){
       picks.append(b);
     });
     const data=card[kPick]||snap();
-    ta.readOnly=true;ta.placeholder='';ta.value=btoa(JSON.stringify(data));
+    ta.readOnly=true;ta.placeholder='';const _pl=btoa(JSON.stringify(data));ta.value='LP2.'+_pl+'.'+lpSig(_pl);
     $('k-preview').hidden=true;
     const bCopy=document.createElement('button');bCopy.className='kload';bCopy.textContent='📋 Copiar código';
     bCopy.onclick=()=>copyText(ta.value,()=>{bCopy.textContent='✓ Copiado!';setTimeout(()=>{if(kMode==='exp')bCopy.textContent='📋 Copiar código'},1800)});
