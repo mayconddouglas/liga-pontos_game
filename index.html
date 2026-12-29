@@ -1623,7 +1623,7 @@ function check(){
         wal.c+=cGain;saveWal();auto();
         left=Math.min(RUSH_MAX_MS,left+bonusSec*1000);
         lastSec=Math.ceil(left/1000);
-        [0,4,7,12].forEach((nt,idx)=>fx(NOTE(nt+12),.2,idx*.06));
+        {const pl=window.LP_PLANETA_DE?LP_PLANETA_DE(level).nome:'';const base=pl.includes('Oceano')?0:pl.includes('Floresta')?2:pl.includes('Vulc')?4:pl.includes('Gelo')?7:9;[0,4,7,12].forEach((nt,idx)=>fx(NOTE(nt+12+base),.2,idx*.06))}
         buzz([25,20,40]);
         wave=performance.now();
         const clearedNum=rushStage;
@@ -1656,6 +1656,9 @@ function check(){
       let gain=level>=best?(2+stars*2)*(boss()?2:1)+(goldStar>=0?goldBonus:0):0;if(gain&&cfg.x2){gain*=2;cfg.x2=0;save('lp-cfg',JSON.stringify(cfg))}wal.c+=gain;saveWal();
       cfg.skill=Math.max(-5,Math.min(5,(cfg.skill|0)+(stars===3?1:stars===1?-1:0)));save('lp-cfg',JSON.stringify(cfg));
       best=Math.max(best,level+1);party();
+      try{const wk=new Date().toISOString().slice(0,4)+'-W'+Math.ceil(((new Date()-new Date(new Date().getFullYear(),0,1))/864e5+1)/7);
+      if(!cfg.week||cfg.week.k!==wk)cfg.week={k:wk,wins:0,claimed:[]};
+      cfg.week.wins++;save('lp-cfg',JSON.stringify(cfg))}catch(e){}
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
       $('msg').textContent=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)} em ${secs}s e ${moves} jogadas${prize?' · +1 dica':''}${gain?` · +${gain} moedas`:''}${goldStar>=0&&level>=best-1?` · ⭐ +${goldBonus}● da estrela`:''}`;
@@ -2072,7 +2075,9 @@ function renderRankList(){
       const pb=document.createElement('b');pb.textContent=`${row.score} pts`;
       const ps=document.createElement('small');ps.textContent=idx===0?'LÍDER':'RECORDE';
       pts.append(pb,ps);
-      el.append(pos,infoEl,pts);list.append(el);
+      el.append(pos,infoEl,pts);
+      if(!isMe&&rSrc==='global'){const cb2=document.createElement('button');cb2.textContent='⚔️';cb2.title='Desafiar';cb2.style.cssText='background:#e60012;color:#fff;border:0;border-radius:8px;padding:6px 8px;cursor:pointer';cb2.onclick=()=>challengeFriend({nick:row.nick.replace(/^@/,'')});el.append(cb2)}
+      list.append(el);
     });
     return;
   }
@@ -2099,7 +2104,9 @@ function renderRankList(){
     const pb=document.createElement('b');pb.textContent=`Fase ${row.best}`;
     const ps=document.createElement('small');ps.textContent=world(row.best)[0];
     pts.append(pb,ps);
-    el.append(pos,infoEl,pts);list.append(el);
+    el.append(pos,infoEl,pts);
+    if(!isMe){const cb2=document.createElement('button');cb2.textContent='⚔️';cb2.title='Desafiar';cb2.style.cssText='background:#e60012;color:#fff;border:0;border-radius:8px;padding:6px 8px;cursor:pointer';cb2.onclick=()=>challengeFriend({nick:row.nick.replace(/^@/,'')});el.append(cb2)}
+    list.append(el);
   });
 }
 let autoPubAt=0;
@@ -2174,6 +2181,16 @@ function openAch(tab='ach',mode){
   $('a-bstr').textContent=`${cfg.bstr} ${cfg.bstr===1?'dia':'dias'}`;
   $('a-dcnt').textContent=`${cfg.dcnt}`;
   const list=$('a-list');list.innerHTML='';
+  try{const wk=new Date().toISOString().slice(0,4)+'-W'+Math.ceil(((new Date()-new Date(new Date().getFullYear(),0,1))/864e5+1)/7);
+  if(!cfg.week||cfg.week.k!==wk)cfg.week={k:wk,wins:0,claimed:[]};
+  [[5,50],[10,120],[20,300]].forEach(([goal,prize])=>{
+    const el=document.createElement('div');el.className='acard'+(cfg.week.claimed.includes(goal)?' ok':'');
+    el.innerHTML=`<div class="acard-ic">📅</div><div class="acard-tx"><b>Missão da semana</b><small>Vença ${goal} fases · ${Math.min(cfg.week.wins,goal)}/${goal}</small><div class="aprog"><i style="width:${Math.min(100,cfg.week.wins*100/goal)}%"></i></div></div>`;
+    const pz=document.createElement('button');pz.className='aprize';
+    pz.textContent=cfg.week.claimed.includes(goal)?'✓':cfg.week.wins>=goal?`Pegar +${prize}●`:`+${prize}●`;
+    pz.onclick=()=>{if(cfg.week.wins>=goal&&!cfg.week.claimed.includes(goal)){cfg.week.claimed.push(goal);wal.c+=prize;saveWal();save('lp-cfg',JSON.stringify(cfg));openAch('ach')}};
+    el.append(pz);list.append(el);
+  })}catch(e){}
   ACHS.forEach(a=>{
     const doneA=cfg.ach.includes(a.id),v=Math.min(a.max,a.val()),pct=Math.round(v*100/a.max);
     const el=document.createElement('div');el.className=`acard${doneA?' ok':''}`;
