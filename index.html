@@ -1765,6 +1765,7 @@ $('reset').onclick=()=>{
 let hintPick=null;
 $('hint').onclick=()=>{
   if(won)return;
+  if(!rushMode&&hintPick===null&&hintColor>=0){hintPick=hintColor}
   if(!rushMode&&hintPick===null){
     window._hintMode=true;
     $('msg').textContent='💡 Toque no ponto da cor que tu quer ajuda!';
