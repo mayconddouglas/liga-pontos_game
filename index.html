@@ -1224,7 +1224,7 @@ function generate(){
   while(walls.size<W&&free.length)walls.add(free.splice(rnd()*free.length|0,1)[0]);
 }
 let goldStar=-1,goldBonus=0,variant=0,rushChest=-1;
-function load(keepClock=false){try{cv.style.animation='none';void cv.offsetWidth;cv.style.animation='lpIn .35s ease'}catch(e){}hintCell=-1;hintColor=-1;hintCells=[];
+function load(keepClock=false){try{cv.style.animation='none';void cv.offsetWidth;cv.style.animation='lpIn .35s ease'}catch(e){}hintCell=-1;hintColor=-1;hintCells=[];window._starHit=false;
   if(!duel&&!dailyMode&&!rushMode)variant=(level*37)%64; // tabuleiro fixo da fase: reiniciar nao troca o desenho
   generate();
   // ⭐ Estrela dourada: 35% de chance por fase (fora do duelo, para manter a justiça)
@@ -1443,6 +1443,9 @@ function render(){
     g.shadowColor='#ffe600';g.shadowBlur=covered?0:16;
     g.font=`${s*.62*pulse}px serif`;g.textAlign='center';g.textBaseline='middle';
     g.fillText('⭐',gx,gy+1);g.restore();
+    if(covered&&!window._starHit){window._starHit=true;try{fx(1320,.15);setTimeout(()=>fx(1760,.2),90);buzz([30,40,30])}catch(e){}
+      $('msg').textContent=`⭐ Estrela dourada coletada! +${goldBonus}● ao vencer!`}
+    if(!covered)window._starHit=false;
   }
   // tudo ligado mas com buracos: as casas vazias piscam
   if(!won&&sol.every((_,i)=>done(i))){
@@ -1655,7 +1658,7 @@ function check(){
       best=Math.max(best,level+1);party();
       got[level]=Math.max(got[level]||0,stars);save('lp-stars',JSON.stringify(got));auto();wave=performance.now();win(stars,prize,gain,secs,false);checkAch();
       try{localStorage.setItem('lp-best',best)}catch(e){}
-      $('msg').textContent=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)} em ${secs}s e ${moves} jogadas${prize?' · +1 dica':''}${gain?` · +${gain} moedas`:''}`;
+      $('msg').textContent=`${'★'.repeat(stars)}${'☆'.repeat(3-stars)} em ${secs}s e ${moves} jogadas${prize?' · +1 dica':''}${gain?` · +${gain} moedas`:''}${goldStar>=0&&level>=best-1?` · ⭐ +${goldBonus}● da estrela`:''}`;
     }else $('msg').textContent='Falta preencher as casas piscando.';
   }
   draw();
