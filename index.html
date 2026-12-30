@@ -654,7 +654,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 (function(){try{
   var s=document.createElement('script');
   s.src='https://browser.sentry-cdn.com/8.55.0/bundle.min.js';s.crossOrigin='anonymous';s.async=true;
-  s.onload=function(){try{window.Sentry&&Sentry.init({dsn:'https://5d755c2a14cd422a6cab933d77e81928@o4512664320606208.ingest.us.sentry.io/4512664437522432',environment:location.hostname==='localhost'?'development':'production',release:'liga-pontos@1.2.2'})}catch(e){}};
+  s.onload=function(){try{window.Sentry&&Sentry.init({dsn:'https://5d755c2a14cd422a6cab933d77e81928@o4512664320606208.ingest.us.sentry.io/4512664437522432',environment:location.hostname==='localhost'?'development':'production',release:'liga-pontos@1.3.0'})}catch(e){}};
   document.head.appendChild(s);
 }catch(e){}})();
 </script>
@@ -685,7 +685,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <button id="authbtn">Entrar com Google</button>
 <p id="cloud"></p>
 <button id="installhome" hidden style="background:#14532d;color:#bbf7d0">⬇️ Instalar o jogo no celular</button>
-<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.2.2 (beta) · 🆕 novidades</button>
+<button id="aboutlink">© 2026 Brazeo.AI · Liga Pontos v1.3.0 (beta) · 🆕 novidades</button>
 </div></div>
 <div id="toast" aria-live="polite"><em id="t-ic">🏆</em><div><b id="t-tit"></b><small id="t-sub"></small></div></div>
 <div class="scr" id="ach-scr" hidden>
@@ -807,7 +807,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 </section>
 <section class="ccard">
 <div class="ctit">ℹ️ SOBRE</div>
-<p class="cdesc"><b style="color:#ffe600">Liga Pontos</b> · versão 1.2.2 (beta)<br>
+<p class="cdesc"><b style="color:#ffe600">Liga Pontos</b> · versão 1.3.0 (beta)<br>
 Um jogo da <b style="color:#7df9ff">Brazeo.AI</b><br>
 Desenvolvedor: Maycon Douglas<br>
 © 2026 Brazeo.AI. Todos os direitos reservados.<br>
@@ -3281,7 +3281,7 @@ document.addEventListener('click',e=>{
   try{buzz(40)}catch(err){}
 },true);
 const CHANGELOG=[
-  ['🆕 Versão 1.2.2 (beta) — o que tem de novo',null,'d-head'],
+  ['🆕 Versão 1.3.0 (beta) — o que tem de novo',null,'d-head'],
   ['⚔️ Desafio em tempo real|convite aparece na tela do amigo, aceitou caiu no duelo',null,'news-row'],
   ['👁 Ver rival ao vivo|acompanhe o tabuleiro do outro durante o duelo',null,'news-row'],
   ['🔔 Painel de notificações|pedidos de amizade, desafios e presentes no sino',null,'news-row'],
@@ -3291,17 +3291,22 @@ const CHANGELOG=[
   ['🔒 Tabuleiro fixo da fase|reiniciar limpa as linhas, o desenho é o mesmo',null,'news-row'],
   ['🧰 Baú surpresa na Corrida|libera dica, +30s ou congelar pra usar no clique',null,'news-row'],
   ['⚡ Corrida com formatos sorteados|tamanho, pedras e paredes variam por etapa',null,'news-row'],
-  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.2.2 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
+  ['ℹ️ Sobre o jogo|versão, desenvolvedor e privacidade',()=>panel('Liga Pontos','Versão 1.3.0 (beta) · Um jogo da Brazeo.AI, desenvolvido por Maycon Douglas. © 2026 Brazeo.AI — todos os direitos reservados. Ligue os pontos da mesma cor, sem cruzar as linhas, e preencha todas as casas. Feito no Brasil 🇧🇷',[
     ['Política de privacidade',()=>window.open('/privacidade.html','_blank'),'d-med'],
     ['Voltar',()=>show('home'),'d-sub']
   ],{ic:'ℹ️',duel:true}),'d-med'],
   ['Voltar',()=>show('home'),'d-sub']
 ];
 const NEWS_ITEMS=[
-  ['🆕 Versão 1.2.2 (beta)','Correções, melhorias e bugs foram apenas implementadas']
+  ['💡 Dica nova','Aperte Dica, os números piscam, toque no número da cor e ela se liga sozinha. Vale na campanha e na Corrida.'],
+  ['⚔️ Desafiar do ranking','Botão de desafio em cada jogador do ranking.'],
+  ['📅 Missões semanais','Vença fases na semana e resgate moedas em Conquistas.'],
+  ['🏆 5 conquistas novas','Viajante, Caçador de Estrelas, Relâmpago, Duelista e Sem Ajuda. Agora são 39.'],
+  ['⭐ Estrela dourada viva','Ela reage quando você coleta e mostra o bônus.'],
+  ['🔒 Mais segurança','Código de transferência assinado e proteções reforçadas.']
 ];
 const openNews=()=>{
-  try{localStorage.setItem('lp-seen-version','1.2.2')}catch(e){}
+  try{localStorage.setItem('lp-seen-version','1.3.0')}catch(e){}
   const nb=$('news-badge');if(nb)nb.hidden=true;
   let ov=$('news-ov');
   if(!ov){
@@ -3309,7 +3314,7 @@ const openNews=()=>{
     ov.style.cssText='position:fixed;inset:0;z-index:85;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px';
     ov.innerHTML=`<div style="width:min(88vw,380px);max-height:80dvh;overflow-y:auto;background:#101038;border:3px solid #ffe600;border-radius:16px;padding:16px 16px 12px;box-shadow:0 14px 40px #000c">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><b style="color:#ffe600;font-size:17px">🆕 Novidades</b><span style="background:#e60000;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800">NEW</span><button id="news-x" style="margin-left:auto;background:none;border:0;color:#cfe8ff;font-size:20px;cursor:pointer">✕</button></div>
-      <small style="color:#9fb4ff">Você está jogando a versão <b>1.2.2 (beta)</b></small>
+      <small style="color:#9fb4ff">Você está jogando a versão <b>1.3.0 (beta)</b></small>
       <div style="margin-top:10px;display:flex;flex-direction:column;gap:9px">
       ${NEWS_ITEMS.map(([t,s])=>`<div><b style="color:#fff;font-size:13.5px">${t}</b><br><small style="color:#c9d4ff;font-size:12px;line-height:1.35">${s}</small></div>`).join('')}
       </div>
@@ -3327,7 +3332,7 @@ const openNews=()=>{
 $('aboutlink').onclick=openNews;
 $('newsbtn').onclick=openNews;
 try{
-  if(localStorage.getItem('lp-seen-version')!=='1.2.2'&&hasProgress())
+  if(localStorage.getItem('lp-seen-version')!=='1.3.0'&&hasProgress())
     setTimeout(()=>{if(!$('home').hidden)openNews()},1200);
   else{const nb=$('news-badge');if(nb)nb.hidden=true}
 }catch(e){}
