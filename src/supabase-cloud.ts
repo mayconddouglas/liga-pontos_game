@@ -22,12 +22,13 @@ const supabase: SupabaseClient | null =
 export interface CloudUser {
   uid: string;
   email: string | null;
+  avatar: string | null;
 }
 
 let session: Session | null = null;
 
 function toCloudUser(user: User | null | undefined): CloudUser | null {
-  return user ? { uid: user.id, email: user.email ?? null } : null;
+  return user ? { uid: user.id, email: user.email ?? null, avatar: (user.user_metadata?.avatar_url as string) ?? null } : null;
 }
 
 function requireClient(): SupabaseClient {
@@ -375,6 +376,11 @@ const cloudApi = {
   },
   async profileSet(nick: string) {
     const { data, error } = await requireClient().rpc('profile_set', { p_nick: nick });
+    if (error) throw error;
+    return data;
+  },
+  async profileAvatar(url: string | null) {
+    const { data, error } = await requireClient().rpc('profile_avatar', { p_url: url });
     if (error) throw error;
     return data;
   },

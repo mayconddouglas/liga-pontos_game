@@ -2993,7 +2993,7 @@ async function openFriends(){
       const pct=Math.round((pl.faseNoPlaneta-1)/pl.total*100);
       const row=mk('div','background:linear-gradient(135deg,#1b1b4d,#0d0d2e);border:3px solid #ffd54f;border-radius:16px;padding:10px;box-shadow:0 4px 0 #000;max-width:100%;box-sizing:border-box',
         `<div style="display:flex;align-items:center;gap:12px">
-         <span style="font-size:30px">${pl.emoji}</span>
+         ${f.avatar?`<img src="${f.avatar}" alt="" referrerpolicy="no-referrer" style="width:46px;height:46px;border-radius:50%;border:3px solid #ffe600;object-fit:cover">`:`<span style="font-size:30px">${pl.emoji}</span>`}
          <span style="flex:1;min-width:0"><b style="color:#fff;font-size:13px;word-break:break-all">@${f.nick}</b><br>
          <small style="color:#9fb4ff">${f.online?'🟢 online agora':vistoTxt(f.visto)} · ${pl.nome}</small></span>
          <span style="text-align:right;color:#ffe600;font-weight:800">Fase ${f.fase}<br>★ ${f.estrelas}</span></div>
@@ -3657,6 +3657,7 @@ function bindCloud(){
       try{
         const me=await window.lpCloud.profileMe();
         myNick=me&&me.nick;
+        if(myNick&&u.avatar&&window.lpCloud.profileAvatar)window.lpCloud.profileAvatar(u.avatar).catch(()=>{});
         if(!myNick){
           panel('🏷️ Crie seu Nick ID','É seu nome no jogo: aparece nos rankings, amigos e duelos. Escolha bem — trocar depois exige 50.000 pontos na Corrida!',[
             ['Criar meu @nick agora',()=>nickCreate(),'d-easy'],

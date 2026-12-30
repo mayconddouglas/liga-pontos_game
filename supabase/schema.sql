@@ -372,6 +372,7 @@ language sql security definer set search_path = public as $$
   select coalesce(jsonb_agg(x order by x->>'nick'), '[]'::jsonb) from (
     select jsonb_build_object(
       'nick', p.nick,
+      'avatar', p.avatar_url,
       'fase', coalesce(gs.best, 1),
       'estrelas', coalesce((select sum(v::int) from jsonb_each_text(gs.got) as e(k, v)), lb.stars, 0),
       'conquistas', coalesce(case when jsonb_typeof(gs.cfg->'ach') = 'array' then jsonb_array_length(gs.cfg->'ach') end, 0),
@@ -601,6 +602,7 @@ language sql security definer set search_path = public as $$
   from (
     select jsonb_build_object(
       'user_id', p.user_id, 'nick', p.nick,
+      'avatar', p.avatar_url,
       'fase', coalesce(gs.best, 1),
       'estrelas', coalesce((select sum(v::int) from jsonb_each_text(coalesce(gs.got, '{}'::jsonb)) as e(k, v)), 0),
       'sequencia', coalesce((gs.cfg->>'str')::int, 0),
@@ -803,3 +805,8 @@ end $$;
 drop trigger if exists duel_variety_trg on public.duel_rooms;
 create trigger duel_variety_trg before insert or update of round on public.duel_rooms
 for each row execute function public.duel_variety();
+
+-- foto do Google no perfil (2026-12-30)
+alter table public.profiles add column if not exists avatar_url text;
+create or replace function public.profile_avatar(p_url text) returns jsonb language plpgsql security definer set search_path=public as $$ begin if auth.uid() is null then raise exception 'login'; end if; if p_url is not null and p_url !~ '^https://' then raise exception 'url invalida'; end if; update public.profiles set avatar_url=p_url where user_id=auth.uid(); return jsonb_build_object('ok',true); end $$;
+grant execute on function public.profile_avatar(text) to authenticated;
