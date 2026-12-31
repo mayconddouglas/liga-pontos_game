@@ -733,7 +733,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <div class="ebox" id="ebox">
 <span id="e-badge"></span>
 <b id="e-title"></b>
-<canvas id="e-rive" width="340" height="240" style="width:min(84vw,320px);height:auto;margin:2px auto 0;display:block;image-rendering:pixelated"></canvas>
+<canvas id="e-rive" width="260" height="190" style="width:230px;height:auto;margin:0 auto;display:block;background:transparent!important;border:0!important;box-shadow:none!important;image-rendering:pixelated"></canvas>
 <div id="stars"></div>
 <small id="e-tip"></small>
 <div class="egain-wrap"><b id="gain"></b></div>
@@ -2260,9 +2260,9 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
     }
     show('end');
     (function(){const cv=$('e-rive');if(!cv)return;const x=cv.getContext('2d');const t0=performance.now();
-    const drawFace=()=>{const t=(performance.now()-t0)/1000;x.clearRect(0,0,340,240);
+    const drawFace=()=>{const t=(performance.now()-t0)/1000;x.clearRect(0,0,260,190);
       const bob=n===1?Math.sin(t*2.2)*3+Math.sin(t*7)*1:n===3?Math.abs(Math.sin(t*6))*-18+Math.sin(t*13)*2:Math.sin(t*3.4)*8+Math.sin(t*9)*2;
-      const cx=170,cy=125+bob,s=12;const gold=n===1?'#8a8a9a':n===3?'#ffd700':'#ffb300';
+      const cx=130,cy=100+bob,s=10;const gold=n===1?'#8a8a9a':n===3?'#ffd700':'#ffb300';
       const px=(a,b,w,hh,c)=>{x.fillStyle=c;x.fillRect(cx+a*s,cy+b*s,w*s,hh*s)};
       // taca
       px(-4,-6,8,1,gold);px(-4,-5,8,4,gold);px(-3,-1,6,1,gold);px(-1,0,2,2,gold);px(-3,2,6,1,'#c47f00');
@@ -2278,7 +2278,7 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
         const tear=((t*30)%40);x.fillStyle='#7df9ff';x.fillRect(cx-3*s,cy-2*s+tear,4,6)}
       else if(n===2){px(-2,-2,4,1,'#222');px(-3,-3,1,1,'#222');px(2,-3,1,1,'#222')}
       else{px(-2,-2,4,2,'#7a2a00');px(-3,-3,1,1,'#222');px(2,-3,1,1,'#222');
-        for(let i=0;i<10;i++){const a=t*2.6+i*0.63,r=88+Math.sin(t*5+i)*14;
+        for(let i=0;i<10;i++){const a=t*2.6+i*0.63,r=68+Math.sin(t*5+i)*10;
           x.fillStyle=i%2?'#ffe600':'#7df9ff';x.fillRect(cx+Math.cos(a)*r-3,cy+Math.sin(a)*r*0.7-3,6,6)}}
       if(!$('end').hidden)requestAnimationFrame(drawFace)};
     drawFace()})();
