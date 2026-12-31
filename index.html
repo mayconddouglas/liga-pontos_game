@@ -733,7 +733,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <div class="ebox" id="ebox">
 <span id="e-badge"></span>
 <b id="e-title"></b>
-<canvas id="e-rive" width="220" height="150" style="width:190px;height:130px;margin:2px auto 0;display:block;mix-blend-mode:screen"></canvas>
+<canvas id="e-rive" width="220" height="150" style="width:190px;height:130px;margin:2px auto 0;display:block;image-rendering:pixelated"></canvas>
 <div id="stars"></div>
 <small id="e-tip"></small>
 <div class="egain-wrap"><b id="gain"></b></div>
@@ -2259,8 +2259,29 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
       $('cont').innerHTML=`▶ PRÓXIMA FASE<small>Fase ${l+1}${nextIsBoss?' · CHEFE!':''}</small>`;
     }
     show('end');
-    (function(){const cv=$('e-rive');if(!cv)return;const play=()=>{try{if(window._riveWin)window._riveWin.cleanup();window._riveWin=new rive.Rive({src:n===1?'/animacoes/triste.riv':n===3?'/animacoes/feliz.riv':'/animacoes/trofeu.riv',canvas:cv,autoplay:true,layout:new rive.Layout({fit:rive.Fit.Contain,alignment:rive.Alignment.Center})})}catch(e){}};
-    if(window.rive)play();else{const s=document.createElement('script');s.src='https://unpkg.com/@rive-app/canvas@2.7.0';s.onload=play;document.head.appendChild(s)}})();
+    (function(){const cv=$('e-rive');if(!cv)return;const x=cv.getContext('2d');const t0=performance.now();
+    const drawFace=()=>{const t=(performance.now()-t0)/1000;x.clearRect(0,0,220,150);
+      const bob=n===1?Math.sin(t*2)*2:n===3?Math.abs(Math.sin(t*5))*-10:Math.sin(t*3)*5;
+      const cx=110,cy=78+bob,s=7;const gold=n===1?'#8a8a9a':n===3?'#ffd700':'#ffb300';
+      const px=(a,b,w,hh,c)=>{x.fillStyle=c;x.fillRect(cx+a*s,cy+b*s,w*s,hh*s)};
+      // taca
+      px(-4,-6,8,1,gold);px(-4,-5,8,4,gold);px(-3,-1,6,1,gold);px(-1,0,2,2,gold);px(-3,2,6,1,'#c47f00');
+      // alcas
+      px(-6,-5,2,1,gold);px(-6,-4,1,2,gold);px(-6,-2,2,1,gold);
+      px(4,-5,2,1,gold);px(5,-4,1,2,gold);px(4,-2,2,1,gold);
+      // olhos
+      const blink=(t%3)<0.12;
+      if(blink){px(-3,-4,2,1,'#222');px(1,-4,2,1,'#222')}
+      else{px(-3,-4,1,2,'#222');px(2,-4,1,2,'#222')}
+      // boca por estrela
+      if(n===1){px(-2,-1,4,1,'#222');px(-3,0,1,1,'#222');px(2,0,1,1,'#222');
+        const tear=((t*30)%40);x.fillStyle='#7df9ff';x.fillRect(cx-3*s,cy-2*s+tear,4,6)}
+      else if(n===2){px(-2,-2,4,1,'#222');px(-3,-3,1,1,'#222');px(2,-3,1,1,'#222')}
+      else{px(-2,-2,4,2,'#7a2a00');px(-3,-3,1,1,'#222');px(2,-3,1,1,'#222');
+        for(let i=0;i<10;i++){const a=t*2+i*0.63,r=52+Math.sin(t*4+i)*8;
+          x.fillStyle=i%2?'#ffe600':'#7df9ff';x.fillRect(cx+Math.cos(a)*r-3,cy+Math.sin(a)*r*0.7-3,6,6)}}
+      if(!$('end').hidden)requestAnimationFrame(drawFace)};
+    drawFace()})();
   },900);
 }
 $('e-retry').onclick=()=>dailyMode?goDaily():go(level);
