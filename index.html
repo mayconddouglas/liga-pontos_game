@@ -733,6 +733,7 @@ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:
 <div class="ebox" id="ebox">
 <span id="e-badge"></span>
 <b id="e-title"></b>
+<canvas id="e-rive" width="220" height="150" style="width:190px;height:130px;margin:2px auto 0;display:block"></canvas>
 <div id="stars"></div>
 <small id="e-tip"></small>
 <div class="egain-wrap"><b id="gain"></b></div>
@@ -2258,6 +2259,8 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
       $('cont').innerHTML=`▶ PRÓXIMA FASE<small>Fase ${l+1}${nextIsBoss?' · CHEFE!':''}</small>`;
     }
     show('end');
+    (function(){const cv=$('e-rive');if(!cv)return;const play=()=>{try{if(window._riveWin)window._riveWin.cleanup();window._riveWin=new rive.Rive({src:'/animacoes/trofeu.riv',canvas:cv,autoplay:true,layout:new rive.Layout({fit:rive.Fit.Contain,alignment:rive.Alignment.Center})})}catch(e){}};
+    if(window.rive)play();else{const s=document.createElement('script');s.src='https://unpkg.com/@rive-app/canvas@2.7.0';s.onload=play;document.head.appendChild(s)}})();
   },900);
 }
 $('e-retry').onclick=()=>dailyMode?goDaily():go(level);
