@@ -2259,7 +2259,7 @@ function win(n,prize=false,gain=0,secs=0,isDaily=false){
       $('cont').innerHTML=`▶ PRÓXIMA FASE<small>Fase ${l+1}${nextIsBoss?' · CHEFE!':''}</small>`;
     }
     show('end');
-    (function(){const cv=$('e-rive');if(!cv)return;const play=()=>{try{if(window._riveWin)window._riveWin.cleanup();window._riveWin=new rive.Rive({src:'/animacoes/trofeu.riv',canvas:cv,autoplay:true,layout:new rive.Layout({fit:rive.Fit.Contain,alignment:rive.Alignment.Center})})}catch(e){}};
+    (function(){const cv=$('e-rive');if(!cv)return;const play=()=>{try{if(window._riveWin)window._riveWin.cleanup();window._riveWin=new rive.Rive({src:n===1?'/animacoes/triste.riv':n===3?'/animacoes/feliz.riv':'/animacoes/trofeu.riv',canvas:cv,autoplay:true,layout:new rive.Layout({fit:rive.Fit.Contain,alignment:rive.Alignment.Center})})}catch(e){}};
     if(window.rive)play();else{const s=document.createElement('script');s.src='https://unpkg.com/@rive-app/canvas@2.7.0';s.onload=play;document.head.appendChild(s)}})();
   },900);
 }
