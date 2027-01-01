@@ -280,6 +280,9 @@ const cloudApi = {
     const { error } = await client.from('leaderboard').delete().eq('user_id', uid);
     if (error) throw error;
   },
+  // Temporada mensal da Corrida: rush_rank_all devolve só o placar do
+  // mês atual (America/Sao_Paulo); histScore é o recorde histórico, que
+  // continua valendo título e troca de nick mesmo com o mês zerado.
   async fetchRushRank() {
     const { data, error } = await requireClient().rpc('rush_rank_all');
     if (error) throw error;
@@ -289,11 +292,22 @@ const cloudApi = {
       score: clampInt(row.score, 0, 9999999, 0),
       stages: clampInt(row.stages, 0, 9999, 0),
       bestCombo: clampInt(row.best_combo, 0, 999, 0),
+      season: typeof row.season === 'string' ? row.season : null,
+      histScore: clampInt(row.hist_score, 0, 9999999, 0),
     }));
   },
+  async fetchRushLastSeason() {
+    const { data, error } = await requireClient().rpc('rush_last_season');
+    if (error) throw error;
+    return data || null;
+  },
+  // entry = resultado de UMA corrida. Com season=true (padrão) entra no
+  // placar do mês e no recorde histórico. Republicar o recorde antigo
+  // usa season=false, para o placar do mês não herdar pontuação velha.
   async publishRushRank(
     uid: string,
     entry: { nick: string; score: number; stages: number; bestCombo: number },
+    opts?: { season?: boolean },
   ) {
     const client = requireClient();
     const clean = {
@@ -302,26 +316,18 @@ const cloudApi = {
       stages: clampInt(entry.stages, 0, 9999, 0),
       bestCombo: clampInt(entry.bestCombo, 0, 999, 0),
     };
-    const { error } = await client.from('rush_leaderboard').upsert(
-      {
-        user_id: uid,
-        nick: clean.nick,
-        score: clean.score,
-        stages: clean.stages,
-        best_combo: clean.bestCombo,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id' },
-    );
+    const { data, error } = await client.rpc('rush_publish', {
+      p_nick: clean.nick,
+      p_score: clean.score,
+      p_stages: clean.stages,
+      p_best_combo: clean.bestCombo,
+      p_season: opts?.season !== false,
+    });
     if (error) throw error;
-    return { userId: uid, ...clean };
+    return { userId: uid, ...clean, season: data?.season ?? null, seasonScore: data?.season_score ?? null, histScore: data?.hist_score ?? null };
   },
-  async removeRushRank(uid: string) {
-    const client = requireClient();
-    const { error } = await client
-      .from('rush_leaderboard')
-      .delete()
-      .eq('user_id', uid);
+  async removeRushRank(_uid: string) {
+    const { error } = await requireClient().rpc('rush_remove');
     if (error) throw error;
   },
   // Duelo online (salas por código; resultado lacrado no servidor)

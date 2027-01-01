@@ -1920,7 +1920,7 @@ $('re-save').onclick=async()=>{
   const user=window.lpCloud&&window.lpCloud.currentUser;
   if(user&&window.lpCloud.publishRushRank){
     try{
-      await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:Math.max(rushScore,rushBestSc),stages:Math.max(rushCleared,rushBestSt),bestCombo:Math.max(1,rushMaxCombo,rushBestCb)});
+      await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:rushScore,stages:rushCleared,bestCombo:Math.max(1,rushMaxCombo)});
       setReMsg(`✓ Salvo como ${clean} no ranking local e online!`);
       fx(NOTE(18),.14);
     }catch(err){
@@ -1935,7 +1935,7 @@ $('re-save').onclick=async()=>{
 $('re-again').onclick=startRush;
 $('re-rank').onclick=()=>{endRush();openAch('rank','rush')};
 $('re-home').onclick=()=>{endRush();level=best;draw();show('home')};
-let aTab='ach',rMode='rush',rSrc='global',rRows=null,rRushRows=null,rNick='',rDelArmed=false;
+let aTab='ach',rMode='rush',rSrc='global',rRows=null,rRushRows=null,rRushHist=null,rNick='',rDelArmed=false;
 try{rNick=localStorage.getItem('lp-nick')||''}catch(e){}
 function setRMsg(txt,bad=false){const el=$('r-msg');el.textContent=txt;el.classList.toggle('bad',bad);el.hidden=!txt}
 function renderRankTabs(){
@@ -1961,16 +1961,18 @@ function renderRankOpt(){
       acts.append(playB);box.append(b,sm,acts);
       return;
     }
+    const champ=rRushHist&&rRushHist.champion&&rRushHist.champion.nick?` 👑 ${window.LP_TEMPORADA?LP_TEMPORADA.nomeDe(rRushHist.season):'Mês anterior'}: @${rRushHist.champion.nick} campeão(ã) com ${rRushHist.champion.score} pts (arquivado).`:'';
     if(!user){
       b.textContent='🏆 '+(window.LP_TEMPORADA?LP_TEMPORADA.nome().toUpperCase():'CORRIDA')+' · TOP 20';
-      sm.textContent='Ranking geral: todos os perfis cadastrados que já jogaram a Corrida. Para entrar nele, faça login com Google e crie seu Nick ID em Amigos.';
+      sm.textContent='Placar do mês: zera todo mês e o mês anterior fica arquivado com o campeão.'+champ+' Para entrar, faça login com Google e crie seu Nick ID em Amigos.';
       const act=document.createElement('div');act.className='ractions';
       const ref=document.createElement('button');ref.id='r-ref';ref.textContent='↻ Atualizar';ref.onclick=loadRank;
       act.append(ref);box.append(b,sm,act);
       return;
     }
-    b.textContent='⚡ SEU RECORDE NA CORRIDA';
-    sm.textContent=`Publica seu melhor resultado: ${rushBestSc} pts · ${rushBestSt} fase${rushBestSt===1?'':'s'} · ×${Math.max(1,rushBestCb)}`;
+    const meuMes=Array.isArray(rRushRows)?rRushRows.find(r=>r.userId===user.uid):null;
+    b.textContent='🏆 '+(window.LP_TEMPORADA?LP_TEMPORADA.nome().toUpperCase():'CORRIDA')+' · TOP 20';
+    sm.textContent=(meuMes?`Seu placar do mês: ${meuMes.score} pts · ${meuMes.stages} fase${meuMes.stages===1?'':'s'}. `:'Você ainda não pontuou neste mês: jogue uma Corrida para entrar no placar. ')+`Recorde histórico: ${rushBestSc} pts (vale título). Placar zera todo mês.`+champ;
     const form=document.createElement('div');form.className='rform';
     const inp=document.createElement('input');inp.id='r-nick';inp.maxLength=18;inp.placeholder='Crie seu Nick ID em Amigos';inp.value=myNick?'@'+myNick:'';inp.disabled=true;
     inp.oninput=e=>{rNick=e.target.value;try{localStorage.setItem('lp-nick',rNick)}catch(err){}};
@@ -1982,7 +1984,7 @@ function renderRankOpt(){
       rNick=clean;try{localStorage.setItem('lp-nick',clean)}catch(err){}
       pub.disabled=true;pub.textContent='...';
       try{
-        try{localStorage.removeItem('lp-rank-off')}catch(e){} await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)});
+        try{localStorage.removeItem('lp-rank-off')}catch(e){} await window.lpCloud.publishRushRank(user.uid,{nick:clean,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)},{season:false});
         setRMsg(`✓ Recorde publicado como ${clean}!`);fx(NOTE(18),.14);await loadRank();
       }catch(err){setRMsg('Não foi possível publicar agora.',true)}
       pub.disabled=false;pub.textContent='PUBLICAR';
@@ -2060,7 +2062,7 @@ function renderRankList(){
     }
     if(!rows.length){
       const em=document.createElement('div');em.className='rempty';
-      em.textContent=rSrc==='local'?'Nenhuma corrida salva ainda. Jogue a Corrida pelo Ranking e coloque seu nome!':'Ninguém entrou no ranking global da Corrida ainda. Seja o primeiro!';
+      em.textContent=rSrc==='local'?'Nenhuma corrida salva ainda. Jogue a Corrida pelo Ranking e coloque seu nome!':'Temporada nova, placar zerado! Ninguém pontuou neste mês ainda. Jogue a Corrida e seja o primeiro!';
       list.append(em);return;
     }
     const me=window.lpCloud&&window.lpCloud.currentUser?window.lpCloud.currentUser.uid:null;
@@ -2075,11 +2077,11 @@ function renderRankList(){
       const nm=document.createElement('b');nm.textContent=row.nick+(isMe?' (VOCÊ)':'');
       const sub=document.createElement('small');
       const cb=rSrc==='local'?row.combo:row.bestCombo;
-      sub.textContent=`${titleOf(row.score||0)} · ${row.stages} fase${row.stages===1?'':'s'} · combo ×${Math.max(1,cb||1)}`;
+      sub.textContent=`${titleOf(rSrc==='global'?(row.histScore||row.score||0):(row.score||0))} · ${row.stages} fase${row.stages===1?'':'s'} · combo ×${Math.max(1,cb||1)}`;
       infoEl.append(nm,sub);
       const pts=document.createElement('div');pts.className='rpts';
       const pb=document.createElement('b');pb.textContent=`${row.score} pts`;
-      const ps=document.createElement('small');ps.textContent=idx===0?'LÍDER':'RECORDE';
+      const ps=document.createElement('small');ps.textContent=rSrc==='global'?(idx===0?'LÍDER DO MÊS':'NO MÊS'):(idx===0?'LÍDER':'RECORDE');
       pts.append(pb,ps);
       el.append(pos,infoEl,pts);
       if(!isMe&&rSrc==='global'){const cb2=document.createElement('button');cb2.textContent='⚔️';cb2.title='Desafiar';cb2.style.cssText='background:#e60012;color:#fff;border:0;border-radius:8px;padding:6px 8px;cursor:pointer';cb2.onclick=()=>challengeFriend({nick:row.nick.replace(/^@/,'')});el.append(cb2)}
@@ -2127,7 +2129,7 @@ async function autoPublish(){
     myNick=me.nick;rNick=me.nick;
     const st=Object.values(got).reduce((a,n)=>a+n,0);
     await window.lpCloud.publishRank(user.uid,{nick:me.nick,best,stars:st,streak:Math.max(liveStreak(),cfg.bstr)});
-    if(rushBestSc>0)await window.lpCloud.publishRushRank(user.uid,{nick:me.nick,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)});
+    if(rushBestSc>0)await window.lpCloud.publishRushRank(user.uid,{nick:me.nick,score:rushBestSc,stages:rushBestSt,bestCombo:Math.max(1,rushBestCb)},{season:false});
   }catch(e){}
 }
 async function loadRank(){
@@ -2143,7 +2145,8 @@ async function loadRank(){
     }
     rRushRows=null;renderRankList();
     try{
-      rRushRows=await window.lpCloud.fetchRushRank(20);
+      const [rows,hist]=await Promise.all([window.lpCloud.fetchRushRank(20),window.lpCloud.fetchRushLastSeason?window.lpCloud.fetchRushLastSeason().catch(()=>null):null]);
+      rRushRows=rows;rRushHist=hist;
       renderRankOpt();renderRankList();
     }catch(e){
       rRushRows=[];setRMsg('Não foi possível carregar o ranking online da Corrida.',true);renderRankOpt();renderRankList();
